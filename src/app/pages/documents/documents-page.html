@@ -1,0 +1,22 @@
+<h1>Documents</h1>
+<p class="lead">Select an indexed document to research.</p>
+<ds-catalogue-status />
+@if (catalogue.documents().length) {
+  <label class="filter"><mat-icon>search</mat-icon>
+    <input #searchBox type="search" aria-label="Filter by document title"
+      placeholder="Filter by document title" [value]="filter()" (input)="filter.set(searchBox.value)">
+  </label>
+  <button mat-stroked-button type="button" (click)="catalogue.refresh()">Refresh list</button>
+  @if (matches().length) {
+    <div class="catalogue-grid">
+      @for (document of matches(); track document.documentId) {
+        <ds-document-card [document]="document" />
+      }
+    </div>
+  } @else {
+    <section class="empty panel" aria-live="polite">
+      <h2>No matching document</h2>
+      <button mat-stroked-button (click)="filter.set(''); searchBox.focus()">Clear filter</button>
+    </section>
+  }
+}

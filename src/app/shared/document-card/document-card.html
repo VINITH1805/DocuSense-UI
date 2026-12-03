@@ -1,0 +1,23 @@
+<article class="document-card" [class.selected]="selected()" [attr.aria-label]="document().documentName">
+  <div class="cover" aria-hidden="true">
+    <span class="type-tag">File</span>
+    <div class="binding"></div>
+    <div class="paper">
+      <i></i><strong>{{ document().documentName }}</strong><span>Indexed document</span>
+      <div class="rules"></div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="document-context"><mat-icon>description</mat-icon>{{ selected() ? 'Selected document' : 'Reference document' }}</div>
+    <h3>{{ document().documentName }}</h3>
+    <div class="facts">{{ document().chunkCount }} indexed {{ document().chunkCount === 1 ? 'passage' : 'passages' }} <span>·</span> Last indexed page {{ document().lastIndexedPage }}</div>
+    @if (!selected() && document().documentName === manual.fileName) {
+      <div class="facts">{{ manual.department }} · {{ manual.publicationDate }}</div>
+    }
+    @if (selected()) {
+      <a class="text-link" routerLink="/documents">Choose another document</a>
+    } @else {
+      <a mat-stroked-button routerLink="/ask" [queryParams]="{ documentId: document().documentId }">Ask this document</a>
+    }
+  </div>
+</article>

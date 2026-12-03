@@ -1,0 +1,39 @@
+@if (session.state() === 'member') {
+<a class="skip-link" href="#main" (click)="$event.preventDefault(); mainContent.focus()">Skip to content</a>
+<div class="workspace">
+  <aside class="rail">
+    <a class="brand" routerLink="/overview" aria-label="DocuSense overview">
+      <span class="brand-mark" aria-hidden="true"><b></b></span>
+      <span>DocuSense</span>
+    </a>
+    <span class="rail-label">Workspace</span>
+    <div class="account"><span>{{ session.name() }}</span>
+      <button type="button" (click)="session.logout()">Sign out</button>
+      @if (session.message()) { <span role="alert">{{ session.message() }}</span> }
+    </div>
+    <nav aria-label="Workspace">
+      @for (item of navigation; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon>{{ item.icon }}</mat-icon>{{ item.label }}
+        </a>
+      }
+    </nav>
+    <div class="rail-footer"><mat-icon>computer</mat-icon><span>Private workspace</span></div>
+  </aside>
+  <div class="stage">
+    <header class="crumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{{ page() }}</strong></header>
+    <main #mainContent id="main" tabindex="-1"><router-outlet /></main>
+  </div>
+</div>
+} @else {
+  <main class="login panel">
+    <h1>DocuSense</h1>
+    @switch (session.state()) {
+      @case ('guest') { <p>Sign in to open your document workspace.</p>
+        <a class="text-link" href="/api/auth/login">Sign in with Google</a> }
+      @case ('error') { <p role="alert">Couldn’t reach the sign-in service.</p>
+        <button type="button" (click)="session.load()">Retry</button> }
+      @default { <p role="status">Checking your session…</p> }
+    }
+  </main>
+}

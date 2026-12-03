@@ -1,0 +1,13 @@
+.working { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--muted); }
+.result { margin-top: 18px; overflow-wrap: anywhere; }
+.result h2, .result h3 { margin: 0; }
+.asked, .explain, .meta { color: var(--muted); font-size: .87rem; }
+.asked { margin: 6px 0 17px; }
+.answer { font-size: 1.06rem; color: #233c2c; white-space: pre-wrap; }
+.passage { border-top: 1px solid var(--line); padding: 16px 0 4px; }
+.passage h3 { font-size: 1rem; font-weight: 620; }
+.passage p { margin: 12px 0; max-height: 22rem; overflow-y: auto; white-space: pre-wrap; }
+.error { background: #fff8f4; border-color: #dfbcae; }
+.api-json { margin-top: 12px; font-size: .88rem; }
+.api-json summary { width: fit-content; padding: 7px 0; color: #395a43; cursor: pointer; }
+.api-json pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto; border: 1px solid var(--line); border-radius: 9px; padding: 14px; background: #f0f3e9; }

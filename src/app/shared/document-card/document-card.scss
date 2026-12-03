@@ -1,0 +1,29 @@
+:host { display: block; min-width: 0; }
+.document-card { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.cover { position: relative; isolation: isolate; overflow: hidden; height: 145px; background: radial-gradient(#8d997b55 .8px, transparent .9px) 0 0 / 6px 6px, #e2e8d7; border-bottom: 1px solid var(--line); }
+.type-tag { position: absolute; z-index: 1; left: 14px; top: 13px; font: 650 .68rem/1.5 ui-monospace, monospace; letter-spacing: .09em; border: 1px solid #b9c3ad; border-radius: 4px; padding: 1px 6px; background: #f2f3e7; color: #395340; }
+.binding, .paper { position: absolute; left: calc(50% - 62px); top: 21px; width: 136px; height: 161px; border: 1px solid #9aa587; border-radius: 2px; }
+.binding { transform: rotate(8deg) translate(5px, 3px); background: #c0c9ae; }
+.paper { padding: 15px 13px; background: #faf7e8; transform: rotate(-7deg); box-shadow: 3px 3px #89967c44; color: #354335; }
+.paper i { display: block; width: 22px; height: 4px; background: #65795d; margin-bottom: 7px; }
+.paper strong { display: block; font: 600 1.1rem/.98 Georgia, serif; letter-spacing: -.025em; }
+.paper span { display: block; margin: 7px 0; font-size: .59rem; }
+.rules { height: 35px; background: repeating-linear-gradient(0deg, transparent 0 5px,#c2c4ac 5px 6px); }
+.card-body { padding: 19px 20px 21px; }
+.document-context { display: flex; align-items: center; gap: 6px; color: #4f6655; font-size: .8rem; }
+.document-context .mat-icon { font-size: 17px; width: 17px; height: 17px; }
+h3 { margin: 9px 0; font: 500 1.5rem/1.16 Georgia, serif; letter-spacing: -.035em; }
+.facts { margin-bottom: 18px; color: var(--muted); font-size: .86rem; }
+.facts span { margin: 0 3px; }
+@media(max-width: 990px) {
+  .selected { display: grid; grid-template-columns: 82px minmax(0, 1fr); }
+  .selected .cover { height: 100%; min-height: 92px; border: 0; border-right: 1px solid var(--line); }
+  .selected .binding, .selected .paper { transform: rotate(-7deg) scale(.64); transform-origin: top center; top: 28px; }
+  .selected .type-tag { left: 7px; top: 6px; }
+  .selected .card-body { padding: 9px 12px; }
+  .selected h3 { font-size: 1.08rem; margin: 4px 0; }
+  .selected .facts { margin: 0; }
+  .selected .text-link { font-size: .83rem; }
+}
+
+.card-body, .paper { overflow-wrap: anywhere; }

@@ -1,0 +1,50 @@
+<h1>Ask your archive</h1>
+<p class="lead">Research your document and see the evidence behind each answer.</p>
+<ds-catalogue-status />
+@if (selectedDocument(); as selected) {
+<div class="research-grid">
+  <div class="research-column">
+    <section class="composer panel" aria-label="Research a document">
+      <nav class="modes" aria-label="Research mode">
+        <a routerLink="/ask" [queryParams]="{ documentId: selected.documentId }" [class.chosen]="mode() === 'answer'" [attr.aria-current]="mode() === 'answer' ? 'page' : null">
+          <mat-icon>forum</mat-icon>Ask a question
+        </a>
+        <a routerLink="/ask" [queryParams]="{ mode: 'passages', documentId: selected.documentId }" [class.chosen]="mode() === 'passages'"
+           [attr.aria-current]="mode() === 'passages' ? 'page' : null"><mat-icon>manage_search</mat-icon>Find passages</a>
+      </nav>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="editor-form">
+        <label for="question">{{ mode() === 'answer' ? 'Your question' : 'What are you looking for?' }}</label>
+        <textarea #editor id="question" formControlName="question" rows="4" maxlength="500" [readOnly]="busy()"
+          aria-describedby="editor-hint" [attr.aria-invalid]="question.touched && question.invalid"
+          [placeholder]="mode() === 'answer' ? 'Ask about something in the document…' : 'Enter a topic or a question…'"></textarea>
+        <div class="editor-footer">
+          <span id="editor-hint" class="hint">
+            @if (question.touched && question.invalid) { Enter a question. }
+            @else { {{ draft().length }} / 500 }
+          </span>
+          <div class="form-actions">
+            @if (busy()) { <button mat-stroked-button type="button" (click)="cancel()">Cancel</button> }
+            <button mat-flat-button type="submit" [disabled]="busy() || !draft().trim() || question.invalid">
+              <mat-icon>{{ mode() === 'answer' ? 'forum' : 'search' }}</mat-icon>
+              {{ mode() === 'answer' ? 'Ask archive' : 'Search passages' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <div aria-live="polite" class="notice">{{ notice() }}</div>
+    <ds-research-result [state]="state()" (retryRequested)="retry()" />
+    @if (state().kind === 'idle' && selected.documentName === manualName) {
+      <section class="prompts" aria-labelledby="suggestions-heading">
+        <h2 id="suggestions-heading">Suggested questions</h2>
+        @for (prompt of questions; track prompt) {
+          <button type="button" (click)="choosePrompt(prompt)"><mat-icon>chat_bubble_outline</mat-icon><span>{{ prompt }}</span></button>
+        }
+      </section>
+    }
+  </div>
+  <div class="context-column"><ds-document-card [document]="selected" [selected]="true" /></div>
+</div>
+} @else if (catalogue.documents().length) {
+  <p role="status">This document is unavailable. <a routerLink="/documents">Choose an indexed document</a>.</p>
+}

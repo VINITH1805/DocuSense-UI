@@ -1,0 +1,50 @@
+@let current = state();
+<div aria-live="polite" aria-atomic="true" class="sr-only">
+  @switch (current.kind) {
+    @case ('loading') { Request in progress. }
+    @case ('answer') { {{ current.result.source ? 'Answer and source available below.' : 'Insufficient evidence in this document.' }} }
+    @case ('passages') { {{ current.hits.length }} passages returned. }
+  }
+</div>
+@switch (current.kind) {
+  @case ('loading') {
+    <div class="working"><mat-spinner diameter="20" aria-label="Request in progress" /> Waiting for DocuSense…</div>
+  }
+  @case ('answer') {
+    <section class="panel result">
+      <h2>{{ current.result.source ? 'Answer' : 'Insufficient evidence' }}</h2>
+      <p class="asked">{{ current.question }}</p>
+      <p class="answer">{{ current.result.answer || 'The document does not provide enough evidence to answer this question.' }}</p>
+      @if (current.result.source; as source) { <ds-citation [source]="source" /> }
+    </section>
+  }
+  @case ('passages') {
+    <section class="panel result">
+      <h2>{{ current.hits.length ? 'Retrieved passages' : 'No passages found' }}</h2>
+      <p class="asked">{{ current.question }}</p>
+      @if (current.hits.length) {
+        <p class="explain">A smaller cosine distance indicates a closer match.</p>
+        @for (hit of current.hits; track $index) {
+          <article class="passage"><h3>{{ hit.documentName }}</h3>
+            <div class="meta">{{ pageLabel(hit) }} · Chunk {{ hit.chunkIndex }} · Distance {{ hit.cosineDistance | number:'1.2-4' }}</div>
+            <p>{{ hit.chunkText }}</p>
+          </article>
+        }
+      } @else { <p>Try a different question about this document.</p> }
+    </section>
+  }
+  @case ('error') {
+    <section class="panel result error">
+      <div role="alert"><h2>{{ current.error.title }}</h2>
+        <p class="asked">{{ current.question }}</p><p>{{ current.error.detail }}</p></div>
+      @if (current.error.retryable) {
+        <button mat-stroked-button type="button" (click)="retryRequested.emit()">Retry this question</button>
+      }
+    </section>
+  }
+}
+@if (current.kind === 'answer' || current.kind === 'passages') {
+  <details class="api-json"><summary>View API response</summary>
+    <pre tabindex="0" aria-label="JSON response">{{ (current.kind === 'answer' ? current.result : current.hits) | json }}</pre>
+  </details>
+}

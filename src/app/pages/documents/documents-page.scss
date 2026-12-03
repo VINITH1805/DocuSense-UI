@@ -1,0 +1,9 @@
+.filter { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid #a9b5a6; background: var(--surface); border-radius: 9px; max-width: 34rem; margin: 26px 0; color: var(--muted); }
+.filter:focus-within { outline: 3px solid #ac843a; outline-offset: 2px; }
+input { border: 0; background: transparent; width: 100%; min-width: 0; outline: 0; color: var(--ink); }
+.catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}

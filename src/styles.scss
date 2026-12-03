@@ -1,0 +1,51 @@
+@use '@angular/material' as mat;
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Material Icons';
+  src: url('material-icons/iconfont/material-icons.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+.material-icons { font-family: 'Material Icons'; font-style: normal; font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; word-wrap: normal; direction: ltr; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
+html {
+  @include mat.theme((color: (primary: mat.$green-palette), typography: 'DM Sans', density: 0));
+  @include mat.button-overrides((
+    filled-container-color: #244e3e, filled-label-text-color: #fff,
+    filled-container-shape: 7px, outlined-container-shape: 7px,
+    outlined-label-text-color: #244e3e, outlined-outline-color: #a8b7a4
+  ));
+  --mat-sys-primary: #244e3e;
+  --forest: #183d33;
+  --ink: #253a2e;
+  --muted: #566657;
+  --line: #d5dbce;
+  --surface: #fffef9;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f9f9f3; color: var(--ink); font: 1rem/1.5 'DM Sans', system-ui, sans-serif; }
+button, input, textarea { font: inherit; }
+a { color: #315a40; }
+:focus-visible { outline: 3px solid #b27c27; outline-offset: 3px; }
+h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 500; line-height: 1.1; letter-spacing: -.046em; color: #233e2e; }
+h1 { margin: 0; font-size: clamp(2.4rem,4.15vw,4rem); }
+h2 { margin: 0 0 13px; font-size: clamp(1.5rem,2.2vw,2.05rem); }
+p { margin: .65rem 0; }
+.lead { margin: .65rem 0 0; color: var(--muted); max-width: 54ch; }
+.panel { padding: clamp(16px,2vw,24px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.text-link { font-size: .9rem; font-weight: 580; text-underline-offset: 3px; }
+.mat-icon { flex-shrink: 0; }
+.skip-link { position: absolute; top: -100px; left: 8px; background: white; z-index: 10; padding: 9px; }
+.skip-link:focus { top: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

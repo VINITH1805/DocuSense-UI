@@ -1,0 +1,24 @@
+<section class="hero">
+  <div class="hero-copy"><h1>Your document workspace</h1>
+    <p>Explore the archive and trace an answer to the passage that supports it.</p>
+    <div class="actions"><a mat-flat-button routerLink="/ask">Ask your archive</a>
+      <a mat-stroked-button routerLink="/documents">Browse documents</a></div>
+  </div>
+  <div class="folder" aria-hidden="true"><i></i><b></b><span></span></div>
+</section>
+<div class="overview-grid">
+  <section><h2>In your archive</h2><ds-catalogue-status />
+    @for (doc of catalogue.documents().slice(0, 3); track doc.documentId) {
+      <ds-document-card [document]="doc" />
+    }
+    @if (catalogue.documents().length > 3) { <a routerLink="/documents">View all documents</a> }</section>
+  @if (manual(); as guide) {
+  <section><h2>Suggested questions</h2>
+    <div class="question-list">
+      @for (question of questions; track question) {
+        <a routerLink="/ask" [queryParams]="{ prompt: $index + 1, documentId: guide.documentId }"><mat-icon>chat_bubble_outline</mat-icon>{{ question }}</a>
+      }
+    </div>
+  </section>
+  }
+</div>

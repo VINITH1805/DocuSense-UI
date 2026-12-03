@@ -1,0 +1,30 @@
+.research-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(228px,29%); gap: clamp(18px,2.5vw,32px); align-items: start; margin-top: 27px; }
+.research-column, .context-column { min-width: 0; }
+.composer.panel { padding: 0; }
+.modes { display: flex; align-items: stretch; gap: 14px; padding: 0 21px; border-bottom: 1px solid var(--line); }
+.modes a { display: inline-flex; align-items: center; gap: 7px; min-height: 51px; font-size: .9rem; font-weight: 620; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.modes a.chosen { border-color: #366347; color: #254d3c; }
+.modes .mat-icon { font-size: 19px; width: 19px; height: 19px; }
+.editor-form { padding: 20px; }
+label { display: block; margin-bottom: 9px; font-weight: 620; }
+textarea { display: block; width: 100%; min-height: 112px; resize: vertical; background: #fdfdf7; color: var(--ink); border: 1px solid #adb8a8; border-radius: 8px; padding: 13px; }
+textarea::placeholder { color: #697369; }
+.editor-footer { margin-top: 12px; display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.hint { font-size: .8rem; color: var(--muted); }
+.form-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.prompts { margin-top: 29px; }
+.prompts button { display: flex; width: 100%; gap: 12px; align-items: baseline; text-align: left; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 14px 2px; cursor: pointer; }
+.prompts button:hover { color: #234f3e; background: #eef1e7; }
+.prompts mat-icon { align-self: flex-start; font-size: 18px; width: 18px; height: 18px; color: #5e775f; margin-top: 2px; }
+.notice:not(:empty) { margin: 14px 0; color: var(--muted); }
+@media(max-width: 990px) {
+  .research-grid { display: flex; flex-direction: column; }
+  .research-column, .context-column { width: 100%; }
+  .context-column { order: -1; }
+}
+@media(max-width: 480px) {
+  .research-grid { margin-top: 18px; gap: 13px; }
+  .editor-form { padding: 14px; }
+  .modes { padding: 0 12px; gap: 14px; }
+  .modes a { gap: 5px; font-size: .85rem; }
+}
