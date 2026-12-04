@@ -6,6 +6,9 @@ import { describeFailure } from './request-failure';
 export interface IndexedDocument {
   documentId: string;
   documentName: string;
+  // Optional for responses from the preceding API version during a local upgrade.
+  status?: 'Uploading' | 'Processing' | 'Ready' | 'Failed';
+  indexingError?: string | null;
   chunkCount: number;
   lastIndexedPage: number;
 }
@@ -19,8 +22,10 @@ function isDocument(row: unknown): row is IndexedDocument {
   if (!row || typeof row !== 'object') return false;
   return 'documentId' in row && typeof row.documentId === 'string' && !!row.documentId
     && 'documentName' in row && typeof row.documentName === 'string' && !!row.documentName.trim()
-    && 'chunkCount' in row && Number.isInteger(row.chunkCount) && Number(row.chunkCount) > 0
-    && 'lastIndexedPage' in row && Number.isInteger(row.lastIndexedPage) && Number(row.lastIndexedPage) > 0;
+    && (!('status' in row) || ['Uploading', 'Processing', 'Ready', 'Failed'].some(s => s === row.status))
+    && (!('indexingError' in row) || row.indexingError === null || typeof row.indexingError === 'string')
+    && 'chunkCount' in row && Number.isInteger(row.chunkCount) && Number(row.chunkCount) >= 0
+    && 'lastIndexedPage' in row && Number.isInteger(row.lastIndexedPage) && Number(row.lastIndexedPage) >= 0;
 }
 
 @Injectable({ providedIn: 'root' })
