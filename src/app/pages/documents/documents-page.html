@@ -1,5 +1,12 @@
 <h1>Documents</h1>
-<p class="lead">Select an indexed document to research.</p>
+<section class="upload panel" aria-label="Upload a PDF">
+  <label for="upload-file">Choose a PDF <small>(up to 5 MB)</small></label>
+  <input #picker id="upload-file" type="file" accept=".pdf,application/pdf"
+    [disabled]="catalogue.uploading()" (change)="choose(picker)">
+  <button type="button" mat-flat-button [disabled]="!selectedFile() || catalogue.uploading()"
+    (click)="submit(picker)">Upload PDF</button>
+  <p role="status" aria-live="polite">{{ catalogue.uploadMessage() }}</p>
+</section>
 <ds-catalogue-status />
 @if (catalogue.documents().length) {
   <label class="filter"><mat-icon>search</mat-icon>

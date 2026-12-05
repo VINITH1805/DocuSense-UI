@@ -3,21 +3,32 @@
     <span class="type-tag">File</span>
     <div class="binding"></div>
     <div class="paper">
-      <i></i><strong>{{ document().documentName }}</strong><span>Indexed document</span>
+      <i></i><strong>{{ document().documentName }}</strong>
       <div class="rules"></div>
     </div>
   </div>
   <div class="card-body">
     <div class="document-context"><mat-icon>description</mat-icon>{{ selected() ? 'Selected document' : 'Reference document' }}</div>
     <h3>{{ document().documentName }}</h3>
+    <p><strong>{{ status() }}</strong></p>
+    @if (status() === 'Ready') {
     <div class="facts">{{ document().chunkCount }} indexed {{ document().chunkCount === 1 ? 'passage' : 'passages' }} <span>·</span> Last indexed page {{ document().lastIndexedPage }}</div>
+    } @else if (status() === 'Failed') {
+      <p>{{ document().indexingError || 'The document could not be processed.' }}</p>
+    } @else if (status() === 'Processing') {
+      <p>Waiting for indexing to finish.</p>
+    } @else {
+      <p>Saving the original PDF.</p>
+    }
     @if (!selected() && document().documentName === manual.fileName) {
       <div class="facts">{{ manual.department }} · {{ manual.publicationDate }}</div>
     }
     @if (selected()) {
       <a class="text-link" routerLink="/documents">Choose another document</a>
-    } @else {
+    } @else if (status() === 'Ready') {
       <a mat-stroked-button routerLink="/ask" [queryParams]="{ documentId: document().documentId }">Ask this document</a>
+    } @else {
+      <button mat-stroked-button disabled>Ask this document</button>
     }
   </div>
 </article>

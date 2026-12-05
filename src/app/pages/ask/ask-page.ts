@@ -7,7 +7,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, Subscription, map, timeout } from 'rxjs';
 import { ArchiveApi } from '../../core/archive-api.service';
 import { ArchiveRequest, QueryMode, ResearchState } from '../../core/archive.models';
-import { DocumentsService } from '../../core/documents.service';
+import { documentStatus, DocumentsService } from '../../core/documents.service';
 import { CatalogueStatus } from '../../shared/catalogue-status/catalogue-status';
 import { referenceDocument, suggestedQuestions } from '../../core/reference-document';
 import { describeFailure } from '../../core/request-failure';
@@ -31,7 +31,7 @@ export class AskPage {
   readonly requestedId = signal<string | null>(null);
   readonly manualName = referenceDocument.fileName;
   readonly selectedDocument = computed(() => {
-    const items = this.catalogue.documents();
+    const items = this.catalogue.documents().filter(doc => documentStatus(doc) === 'Ready');
     const id = this.requestedId();
     if (id !== null) return items.find(doc => doc.documentId === id);
     return items.find(doc => doc.documentName === this.manualName) ?? items[0];
@@ -91,7 +91,7 @@ export class AskPage {
   private send(question: string): void {
     const selected = this.selectedDocument();
     if (this.busy() || !selected) return;
-    const request: ArchiveRequest = { question, documentId: selected.documentId, limit: 2 };
+    const request: ArchiveRequest = { question, documentId: selected.documentId, limit: 5 };
     this.notice.set('');
     this.state.set({ kind: 'loading', question });
 
