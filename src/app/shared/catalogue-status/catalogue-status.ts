@@ -8,12 +8,12 @@ import { DocumentsService } from '../../core/documents.service';
   template: `
     @let state = catalogue.state();
     @if (state.kind === 'loading') {
-      <p role="status">Loading indexed documents…</p>
+      <p role="status">Loading documents…</p>
     } @else if (state.kind === 'error') {
       <p role="alert">Couldn’t load the document list. {{ state.detail }}</p>
       <button mat-stroked-button (click)="catalogue.refresh()">Retry document list</button>
     } @else if (!state.documents.length) {
-      <p role="status">No indexed documents yet. Index a document and refresh the list.</p>
+      <p role="status">No documents yet.</p>
       <button mat-stroked-button (click)="catalogue.refresh()">Refresh list</button>
     }
   `

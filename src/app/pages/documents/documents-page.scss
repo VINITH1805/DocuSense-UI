@@ -7,3 +7,9 @@ input { border: 0; background: transparent; width: 100%; min-width: 0; outline: 
   gap: 1rem;
   margin-top: 1rem;
 }
+
+.upload { padding: 1rem; display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+.upload input { width: auto; max-width: 100%; }
+.upload input:focus-visible { outline: 2px solid currentColor; }
+.upload p { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; }
+.upload p:empty { display: none; }

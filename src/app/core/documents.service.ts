@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { InvalidArchiveResponse } from './archive-api.service';
 import { describeFailure } from './request-failure';
@@ -11,6 +11,10 @@ export interface IndexedDocument {
   indexingError?: string | null;
   chunkCount: number;
   lastIndexedPage: number;
+}
+
+export function documentStatus(doc: IndexedDocument): NonNullable<IndexedDocument['status']> {
+  return doc.status ?? (doc.chunkCount > 0 ? 'Ready' : 'Processing');
 }
 
 type CatalogueState =
@@ -38,14 +42,69 @@ export class DocumentsService {
     return value.kind === 'ready' ? value.documents : [];
   });
 
-  constructor() { this.load(); }
+  readonly uploading = signal(false);
+  readonly uploadMessage = signal('');
+  private fetching = false;
+  private refreshQueued = false;
 
-  refresh(): void {
-    if (this.state().kind !== 'loading') this.load();
+  constructor() { this.refresh(); }
+
+  upload(file: File): void {
+    if (this.uploading()) return;
+    if (!file.name.toLowerCase().endsWith('.pdf') ||
+        (file.type && file.type !== 'application/pdf')) {
+      this.uploadMessage.set('Choose a PDF file.');
+      return;
+    }
+    if (!file.size || file.size > 5_000_000) {
+      this.uploadMessage.set('Choose a nonempty PDF of up to 5,000,000 bytes.');
+      return;
+    }
+    const form = new FormData();
+    form.append('file', file.type ? file : file.slice(0, file.size, 'application/pdf'), file.name);
+    this.uploading.set(true);
+    this.uploadMessage.set('Uploading ' + file.name + '…');
+    this.http.post<{ documentId?: string; status?: string }>('/api/documents/upload', form,
+      { observe: 'response' }).subscribe({
+      next: response => {
+        const receipt = response.body;
+        this.uploadMessage.set(response.status === 202 && receipt?.status === 'Processing' && receipt.documentId
+          ? file.name + ' accepted for indexing. Document ID: ' + receipt.documentId
+          : 'Upload response was unexpected. Check the list before submitting again.');
+        this.uploading.set(false);
+        this.refresh();
+      },
+      error: (error: HttpErrorResponse) => {
+        const messages: Record<number, string> = {
+          400: 'The API rejected this PDF. Check that the file opens and has PDF content.',
+          401: 'Sign in to upload a PDF.',
+          403: 'Upload denied. Reload DocuSense and check your session.',
+          413: 'The upload exceeds the 5 MB limit.',
+          415: 'Choose a file in PDF format.'
+        };
+        const id = error.error?.documentId;
+        this.uploadMessage.set(messages[error.status] ??
+          ('Upload could not be confirmed. Check the list before submitting again.' +
+           (typeof id === 'string' ? ' Document ID: ' + id : '')));
+        this.uploading.set(false);
+        this.refresh();
+      }
+    });
   }
 
-  private load(): void {
-    this.current.set({ kind: 'loading' });
+  refresh(): void {
+    if (this.fetching) {
+      this.refreshQueued = true;
+      return;
+    }
+    this.fetching = true;
+    const finish = () => {
+      this.fetching = false;
+      if (this.refreshQueued) {
+        this.refreshQueued = false;
+        this.refresh();
+      }
+    };
     this.http.get<unknown>('/api/documents').subscribe({
       next: rows => {
         if (Array.isArray(rows) && rows.every(isDocument)) {
@@ -53,8 +112,12 @@ export class DocumentsService {
         } else {
           this.current.set({ kind: 'error', detail: describeFailure(new InvalidArchiveResponse()).detail });
         }
+        finish();
       },
-      error: error => this.current.set({ kind: 'error', detail: describeFailure(error).detail })
+      error: error => {
+        this.current.set({ kind: 'error', detail: describeFailure(error).detail });
+        finish();
+      }
     });
   }
 }

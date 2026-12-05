@@ -184,20 +184,23 @@ describe('DocuSense research flow', () => {
 
   it('offers refresh for an empty catalogue and recovers after a failed refresh', async () => {
     await harness.navigateByUrl('/documents', DocumentsPage);
-    visible().querySelector<HTMLElement>('button')!.click();
+    Array.from(visible().querySelectorAll('button')).find(button =>
+      /refresh list|retry document list/i.test(button.textContent))!.click();
     http.expectOne('/api/documents').flush([]);
-    expect(visible().textContent).toContain('No indexed documents yet');
-    visible().querySelector<HTMLElement>('button')!.click();
+    expect(visible().textContent).toContain('No documents yet');
+    Array.from(visible().querySelectorAll('button')).find(button =>
+      /refresh list|retry document list/i.test(button.textContent))!.click();
     http.expectOne('/api/documents').flush(null, { status: 503, statusText: 'Unavailable' });
     expect(visible().textContent).toContain('Retry document list');
-    visible().querySelector<HTMLElement>('button')!.click();
+    Array.from(visible().querySelectorAll('button')).find(button =>
+      /refresh list|retry document list/i.test(button.textContent))!.click();
     http.expectOne('/api/documents').flush([{ documentId: docId, documentName: file, chunkCount: 2, lastIndexedPage: 1 }]);
     expect(visible().querySelector('ds-document-card')).not.toBeNull();
   });
 
   it('filters the catalogue and restores the document from the empty state', async () => {
     await harness.navigateByUrl('/documents', DocumentsPage);
-    const filter = visible().querySelector('input')!;
+    const filter = visible().querySelector<HTMLInputElement>('input[type=search]')!;
     filter.value = 'missing title';
     filter.dispatchEvent(new Event('input'));
     expect(visible().textContent).toContain('No matching document');
