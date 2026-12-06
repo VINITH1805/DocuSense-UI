@@ -1,29 +1,33 @@
 @if (session.state() === 'member') {
 <a class="skip-link" href="#main" (click)="$event.preventDefault(); mainContent.focus()">Skip to content</a>
 <div class="workspace">
-  <aside class="rail">
-    <a class="brand" routerLink="/overview" aria-label="DocuSense overview">
-      <span class="brand-mark" aria-hidden="true"><b></b></span>
-      <span>DocuSense</span>
-    </a>
-    <span class="rail-label">Workspace</span>
-    <div class="account"><span>{{ session.name() }}</span>
-      <button type="button" (click)="session.logout()">Sign out</button>
-      @if (session.message()) { <span role="alert">{{ session.message() }}</span> }
+  <header class="topbar">
+    <div class="bar-inner">
+      <button type="button" class="menu-toggle" aria-label="Workspace navigation" [matMenuTriggerFor]="navigationMenu">
+        <mat-icon aria-hidden="true">menu</mat-icon>
+      </button>
+      <mat-menu #navigationMenu="matMenu">
+        @for (item of navigation; track item.path) {
+          <a mat-menu-item [routerLink]="item.path" routerLinkActive="current-route" ariaCurrentWhenActive="page">
+            <mat-icon>{{ item.icon }}</mat-icon>{{ item.label }}
+          </a>
+        }
+      </mat-menu>
+      <a class="brand" routerLink="/overview" aria-label="DocuSense overview">
+        <span class="brand-mark" aria-hidden="true"><mat-icon>auto_stories</mat-icon></span>DocuSense
+      </a>
+      <span class="current-page">{{ page() }}</span>
+      <button type="button" class="avatar" [matMenuTriggerFor]="accountMenu"
+        [attr.aria-label]="'Account menu for ' + session.name()">{{ initials() }}</button>
+      <mat-menu #accountMenu="matMenu" xPosition="before">
+        <div class="account-name">{{ session.name() }}</div>
+        <button mat-menu-item (click)="session.logout()"><mat-icon>logout</mat-icon>Sign out</button>
+      </mat-menu>
     </div>
-    <nav aria-label="Workspace">
-      @for (item of navigation; track item.path) {
-        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
-          <mat-icon>{{ item.icon }}</mat-icon>{{ item.label }}
-        </a>
-      }
-    </nav>
-    <div class="rail-footer"><mat-icon>computer</mat-icon><span>Private workspace</span></div>
-  </aside>
-  <div class="stage">
-    <header class="crumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{{ page() }}</strong></header>
-    <main #mainContent id="main" tabindex="-1"><router-outlet /></main>
-  </div>
+  </header>
+  @if (session.message()) { <p class="session-error" role="alert">{{ session.message() }}</p> }
+  <main #mainContent id="main" tabindex="-1"><router-outlet /></main>
+  <footer>AI-generated answers can contain errors. Check the cited passage for accuracy.</footer>
 </div>
 } @else {
   <main class="login panel">
