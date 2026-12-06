@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { SessionService } from '../../core/session.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'ds-sign-in-page',
@@ -10,6 +11,13 @@ import { SessionService } from '../../core/session.service';
 })
 export class SignInPage {
   readonly session = inject(SessionService);
+  private readonly router = inject(Router);
+
+  ngOnInit(): void {
+    if (this.session.state() === 'member') {
+      void this.router.navigateByUrl('/overview', { replaceUrl: true });
+    }
+  }
 
   showExample(passage: HTMLDetailsElement, heading: HTMLElement): void {
     passage.open = true;
