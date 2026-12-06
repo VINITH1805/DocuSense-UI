@@ -1,7 +1,7 @@
 import { Component, inject, computed, effect, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { documentStatus, DocumentsService } from '../../core/documents.service';
+import { canDelete, documentStatus, DocumentsService, IndexedDocument } from '../../core/documents.service';
 import { CatalogueStatus } from '../../shared/catalogue-status/catalogue-status';
 import { DocumentCard } from '../../shared/document-card/document-card';
 
@@ -27,6 +27,15 @@ export class DocumentsPage {
       const timer = window.setInterval(() => this.catalogue.refresh(), 5000);
       onCleanup(() => window.clearInterval(timer));
     });
+  }
+
+  readonly canDelete = canDelete;
+
+  confirmDelete(doc: IndexedDocument): void {
+    if (this.catalogue.deletingId() || !canDelete(doc)) return;
+    const message = 'Permanently delete "' + doc.documentName + '" and its indexed passages?'
+      + '\n\nDocument ID: ' + doc.documentId;
+    if (window.confirm(message)) this.catalogue.deleteDocument(doc);
   }
 
   choose(input: HTMLInputElement): void {

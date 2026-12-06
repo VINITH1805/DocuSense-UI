@@ -15,6 +15,8 @@
     <div class="facts">{{ document().chunkCount }} indexed {{ document().chunkCount === 1 ? 'passage' : 'passages' }} <span>·</span> Last indexed page {{ document().lastIndexedPage }}</div>
     } @else if (status() === 'Failed') {
       <p>{{ document().indexingError || 'The document could not be processed.' }}</p>
+    } @else if (status() === 'Deleting') {
+      <p>Deletion pending. You can retry from Documents.</p>
     } @else if (status() === 'Processing') {
       <p>Waiting for indexing to finish.</p>
     } @else {
@@ -30,5 +32,6 @@
     } @else {
       <button mat-stroked-button disabled>Ask this document</button>
     }
+    <ng-content />
   </div>
 </article>

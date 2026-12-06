@@ -7,7 +7,8 @@ export interface IndexedDocument {
   documentId: string;
   documentName: string;
   // Optional for responses from the preceding API version during a local upgrade.
-  status?: 'Uploading' | 'Processing' | 'Ready' | 'Failed';
+  status?: 'Uploading' | 'Processing' | 'Ready' | 'Failed' | 'Deleting';
+  hasOriginal?: boolean;
   indexingError?: string | null;
   chunkCount: number;
   lastIndexedPage: number;
@@ -15,6 +16,10 @@ export interface IndexedDocument {
 
 export function documentStatus(doc: IndexedDocument): NonNullable<IndexedDocument['status']> {
   return doc.status ?? (doc.chunkCount > 0 ? 'Ready' : 'Processing');
+}
+
+export function canDelete(doc: IndexedDocument): boolean {
+  return doc.hasOriginal === true && ['Ready', 'Failed', 'Deleting'].includes(documentStatus(doc));
 }
 
 type CatalogueState =
@@ -26,7 +31,8 @@ function isDocument(row: unknown): row is IndexedDocument {
   if (!row || typeof row !== 'object') return false;
   return 'documentId' in row && typeof row.documentId === 'string' && !!row.documentId
     && 'documentName' in row && typeof row.documentName === 'string' && !!row.documentName.trim()
-    && (!('status' in row) || ['Uploading', 'Processing', 'Ready', 'Failed'].some(s => s === row.status))
+    && (!('status' in row) || ['Uploading', 'Processing', 'Ready', 'Failed', 'Deleting'].some(s => s === row.status))
+    && (!('hasOriginal' in row) || typeof row.hasOriginal === 'boolean')
     && (!('indexingError' in row) || row.indexingError === null || typeof row.indexingError === 'string')
     && 'chunkCount' in row && Number.isInteger(row.chunkCount) && Number(row.chunkCount) >= 0
     && 'lastIndexedPage' in row && Number.isInteger(row.lastIndexedPage) && Number(row.lastIndexedPage) >= 0;
@@ -44,6 +50,8 @@ export class DocumentsService {
 
   readonly uploading = signal(false);
   readonly uploadMessage = signal('');
+  readonly deletingId = signal<string | null>(null);
+  readonly deleteMessage = signal('');
   private fetching = false;
   private refreshQueued = false;
 
@@ -88,6 +96,30 @@ export class DocumentsService {
            (typeof id === 'string' ? ' Document ID: ' + id : '')));
         this.uploading.set(false);
         this.refresh();
+      }
+    });
+  }
+
+  deleteDocument(doc: IndexedDocument): void {
+    if (this.deletingId() || !canDelete(doc)) return;
+    this.deletingId.set(doc.documentId);
+    this.deleteMessage.set('Deleting ' + doc.documentName + '…');
+    const finish = (message: string) => {
+      this.deleteMessage.set(message);
+      this.deletingId.set(null);
+      this.refresh();
+    };
+    this.http.delete<void>('/api/documents/' + encodeURIComponent(doc.documentId)).subscribe({
+      next: () => finish('Deleted ' + doc.documentName + '.'),
+      error: (error: HttpErrorResponse) => {
+        const messages: Record<number, string> = {
+          401: 'Sign in to delete this upload.',
+          403: 'Delete denied. Reload DocuSense and check your session.',
+          404: 'This document is no longer available in your workspace.',
+          409: 'This upload cannot be deleted yet. Wait for indexing to finish.'
+        };
+        finish(messages[error.status] ??
+          'Deletion could not be confirmed. Check the refreshed list and retry if the document remains.');
       }
     });
   }
