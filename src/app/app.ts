@@ -1,18 +1,25 @@
 import { SessionService } from './core/session.service';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
 @Component({
   selector: 'ds-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatMenuModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 export class App {
   readonly session = inject(SessionService);
+  readonly initials = computed(() => {
+    const words = this.session.name().trim().split(/\s+/);
+    const first = Array.from(words[0])[0] ?? '';
+    const last = words.length > 1 ? Array.from(words[words.length - 1])[0] : '';
+    return (first + last).toLocaleUpperCase() || '•';
+  });
   readonly navigation = [
     { path: '/overview', label: 'Overview', icon: 'space_dashboard' },
     { path: '/documents', label: 'Documents', icon: 'folder_open' },
