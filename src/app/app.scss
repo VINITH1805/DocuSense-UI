@@ -27,7 +27,6 @@ main { flex: 1; padding-block: clamp(20px, 3vw, 40px); min-width: 0; }
 main:focus { outline: none; }
 footer { border-top: 1px solid var(--line); padding: 15px 20px; text-align: center; color: var(--muted); font-size: .82rem; }
 .session-error { color: #8e311e; }
-.login { max-width: 32rem; margin: 12vh auto; padding: 2rem; }
 @media (max-width: 600px) {
   .bar-inner, main, .session-error { width: calc(100% - 32px); }
   .bar-inner { gap: 8px; min-height: 60px; }

@@ -14,6 +14,7 @@
           "options": {
             "outputPath": "dist/docusense-ui",
             "index": "src/index.html",
+            "assets": [{ "glob": "**/*", "input": "public", "output": "/" }],
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "styles": ["src/styles.scss"]
