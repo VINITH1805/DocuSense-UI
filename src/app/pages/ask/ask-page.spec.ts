@@ -63,7 +63,7 @@ describe('DocuSense research flow', () => {
     submit('  Which port?  ');
     const req = http.expectOne('/api/ask');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ question: 'Which port?', documentId: docId, limit: 2 });
+    expect(req.request.body).toEqual({ question: 'Which port?', documentId: docId, limit: 5 });
     expect(visible().textContent).toContain('Waiting for DocuSense');
     page.submit();
     http.expectNone('/api/ask');
@@ -96,7 +96,7 @@ describe('DocuSense research flow', () => {
     await harness.navigateByUrl('/ask?mode=passages', AskPage);
     submit('listener');
     const req = http.expectOne('/api/search');
-    expect(req.request.body).toEqual({ question: 'listener', documentId: docId, limit: 2 });
+    expect(req.request.body).toEqual({ question: 'listener', documentId: docId, limit: 5 });
     http.expectNone('/api/ask');
     req.flush([{ documentId: docId, documentName: file, pageNumber: 1, endPageNumber: 2, chunkIndex: 1, chunkText: 'Use <em>TCP</em>.', cosineDistance: 0.2684 }]);
     expect(visible().textContent).toContain('Pages 1–2 · Chunk 1');

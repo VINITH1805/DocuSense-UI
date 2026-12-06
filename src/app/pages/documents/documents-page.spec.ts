@@ -23,7 +23,7 @@ describe('Documents upload flow', () => {
     page = await harness.navigateByUrl('/documents', DocumentsPage);
     http.expectOne('/api/documents').flush([]);
   });
-  afterEach(() => { http.verify(); vi.useRealTimers(); });
+  afterEach(() => { http.verify(); vi.restoreAllMocks(); vi.useRealTimers(); });
   const pdf = () => new File(['%PDF-test'], 'sample.pdf', { type: 'application/pdf' });
   it('sends exactly one file, prevents duplicate submission and follows the catalogue to Ready', () => {
     vi.useFakeTimers();
@@ -76,5 +76,53 @@ describe('Documents upload flow', () => {
     expect(page.catalogue.uploading()).toBe(false);
     http.expectOne('/api/documents').flush([]);
     http.expectNone('/api/documents/upload');
+  });
+  const ready = { ...pending, status: 'Ready', hasOriginal: true, chunkCount: 1, lastIndexedPage: 1 };
+  const list = (row: typeof ready) => {
+    page.catalogue.refresh();
+    http.expectOne('/api/documents').flush([row]);
+    harness.detectChanges();
+  };
+  const deleteButton = () => harness.routeNativeElement!.querySelector<HTMLButtonElement>('.delete-document');
+  it('confirms deletion, sends one guarded DELETE and refreshes the catalogue', () => {
+    list(ready);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    deleteButton()!.click();
+    http.expectNone('/api/documents/' + id);
+    confirm.mockReturnValue(true);
+    deleteButton()!.click();
+    deleteButton()!.click();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm.mock.calls[0][0]).toContain(id);
+    const request = http.expectOne('/api/documents/' + id);
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.headers.get('X-DocuSense-Request')).toBe('1');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne('/api/documents').flush([]);
+    harness.detectChanges();
+    expect(deleteButton()).toBeNull();
+    expect(harness.routeNativeElement!.textContent).toContain('Deleted sample.pdf.');
+  });
+  it('blocks pending uploads and does not offer deletion for an imported manual', () => {
+    for (const status of ['Processing', 'Uploading']) {
+      list({ ...ready, status });
+      expect(deleteButton()?.disabled).toBe(true);
+    }
+    list({ ...ready, hasOriginal: false });
+    expect(deleteButton()).toBeNull();
+    http.expectNone('/api/documents/' + id);
+  });
+  it('allows retry after a failed cleanup and keeps Ask disabled while deleting', () => {
+    list({ ...ready, status: 'Failed' });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    deleteButton()!.click();
+    http.expectOne('/api/documents/' + id).flush(null, { status: 503, statusText: 'Unavailable' });
+    http.expectOne('/api/documents').flush([{ ...ready, status: 'Deleting' }]);
+    harness.detectChanges();
+    expect(deleteButton()?.textContent).toContain('Retry deletion');
+    expect(harness.routeNativeElement!.querySelector('.document-card a')).toBeNull();
+    deleteButton()!.click();
+    http.expectOne('/api/documents/' + id).flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne('/api/documents').flush([]);
   });
 });

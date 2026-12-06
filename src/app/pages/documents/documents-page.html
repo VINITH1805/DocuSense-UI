@@ -7,6 +7,7 @@
     (click)="submit(picker)">Upload PDF</button>
   <p role="status" aria-live="polite">{{ catalogue.uploadMessage() }}</p>
 </section>
+<p role="status" aria-live="polite">{{ catalogue.deleteMessage() }}</p>
 <ds-catalogue-status />
 @if (catalogue.documents().length) {
   <label class="filter"><mat-icon>search</mat-icon>
@@ -17,7 +18,16 @@
   @if (matches().length) {
     <div class="catalogue-grid">
       @for (document of matches(); track document.documentId) {
-        <ds-document-card [document]="document" />
+        <ds-document-card [document]="document">
+          @if (document.hasOriginal) {
+            <button type="button" mat-button class="delete-document"
+              [attr.aria-label]="'Delete ' + document.documentName"
+              [disabled]="!canDelete(document) || catalogue.deletingId() !== null"
+              (click)="confirmDelete(document)">
+              {{ document.status === 'Deleting' ? 'Retry deletion' : 'Delete' }}
+            </button>
+          }
+        </ds-document-card>
       }
     </div>
   } @else {
