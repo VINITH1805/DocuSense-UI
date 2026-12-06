@@ -2,12 +2,14 @@ import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/commo
 import { Injectable, inject, signal } from '@angular/core';
 import { tap } from 'rxjs';
 
+const sessionUrl = '/api/auth/session';
+
 export const workspaceRequest: HttpInterceptorFn = (request, next) => {
   if (!request.url.startsWith('/api/')) return next(request);
   const outbound = request.method === 'GET' ? request
     : request.clone({ setHeaders: { 'X-DocuSense-Request': '1' } });
   return next(outbound).pipe(tap({ error: err => {
-    if (err instanceof HttpErrorResponse && err.status === 401 && request.url !== '/api/auth/me') {
+    if (err instanceof HttpErrorResponse && err.status === 401 && request.url !== sessionUrl && request.url !== '/api/auth/me') {
       window.location.reload();
     }
   }}));
@@ -32,9 +34,19 @@ export class SessionService {
 
   load(): void {
     this.state.set('loading');
-    this.http.get<{ name: string | null }>('/api/auth/me').subscribe({
-      next: user => { this.name.set(user.name || 'My account'); this.state.set('member'); },
-      error: error => this.state.set(error.status === 401 ? 'guest' : 'error')
+    this.http.get<{ authenticated: boolean; name?: string | null }>(sessionUrl).subscribe({
+      next: session => {
+        if (session?.authenticated === true) {
+          this.name.set(session.name || 'My account');
+          this.state.set('member');
+        } else if (session?.authenticated === false) {
+          this.name.set('');
+          this.state.set('guest');
+        } else {
+          this.state.set('error');
+        }
+      },
+      error: () => this.state.set('error')
     });
   }
 
