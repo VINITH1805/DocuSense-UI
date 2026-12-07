@@ -1,3 +1,4 @@
+import { DocumentCount } from './shared/document-count';
 import { SignInPage } from './pages/sign-in/sign-in-page';
 import { SessionService } from './core/session.service';
 import { Component, computed, inject } from '@angular/core';
@@ -9,7 +10,7 @@ import { filter, map } from 'rxjs';
 
 @Component({
   selector: 'ds-root',
-  imports: [SignInPage, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatMenuModule],
+  imports: [DocumentCount, SignInPage, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatMenuModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

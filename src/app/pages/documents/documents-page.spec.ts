@@ -22,6 +22,9 @@ describe('Documents upload flow', () => {
     harness = await RouterTestingHarness.create();
     page = await harness.navigateByUrl('/documents', DocumentsPage);
     http.expectOne('/api/documents').flush([]);
+    const dialog = harness.routeNativeElement!.querySelector('dialog')!;
+    dialog.showModal = () => dialog.setAttribute('open', '');
+    dialog.close = () => dialog.removeAttribute('open');
   });
   afterEach(() => { http.verify(); vi.restoreAllMocks(); vi.useRealTimers(); });
   const pdf = () => new File(['%PDF-test'], 'sample.pdf', { type: 'application/pdf' });
@@ -86,14 +89,14 @@ describe('Documents upload flow', () => {
   const deleteButton = () => harness.routeNativeElement!.querySelector<HTMLButtonElement>('.delete-document');
   it('confirms deletion, sends one guarded DELETE and refreshes the catalogue', () => {
     list(ready);
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const dialog = harness.routeNativeElement!.querySelector('dialog')!;
     deleteButton()!.click();
     http.expectNone('/api/documents/' + id);
-    confirm.mockReturnValue(true);
+    dialog.querySelector('button')!.click();
     deleteButton()!.click();
+    expect(page.target()?.documentId).toBe(id);
+    dialog.querySelector<HTMLButtonElement>('.danger')!.click();
     deleteButton()!.click();
-    expect(confirm).toHaveBeenCalledTimes(2);
-    expect(confirm.mock.calls[0][0]).toContain(id);
     const request = http.expectOne('/api/documents/' + id);
     expect(request.request.method).toBe('DELETE');
     expect(request.request.headers.get('X-DocuSense-Request')).toBe('1');
@@ -114,14 +117,16 @@ describe('Documents upload flow', () => {
   });
   it('allows retry after a failed cleanup and keeps Ask disabled while deleting', () => {
     list({ ...ready, status: 'Failed' });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const confirm = () => harness.routeNativeElement!.querySelector<HTMLButtonElement>('dialog .danger')!.click();
     deleteButton()!.click();
+    confirm();
     http.expectOne('/api/documents/' + id).flush(null, { status: 503, statusText: 'Unavailable' });
     http.expectOne('/api/documents').flush([{ ...ready, status: 'Deleting' }]);
     harness.detectChanges();
-    expect(deleteButton()?.textContent).toContain('Retry deletion');
+    expect(deleteButton()?.title).toBe('Retry deletion');
     expect(harness.routeNativeElement!.querySelector('.document-card a')).toBeNull();
     deleteButton()!.click();
+    confirm();
     http.expectOne('/api/documents/' + id).flush(null, { status: 204, statusText: 'No Content' });
     http.expectOne('/api/documents').flush([]);
   });

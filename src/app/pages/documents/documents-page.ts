@@ -3,11 +3,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { canDelete, documentStatus, DocumentsService, IndexedDocument } from '../../core/documents.service';
 import { CatalogueStatus } from '../../shared/catalogue-status/catalogue-status';
-import { DocumentCard } from '../../shared/document-card/document-card';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'ds-documents-page',
-  imports: [CatalogueStatus, DocumentCard, MatIconModule, MatButtonModule],
+  imports: [CatalogueStatus, RouterLink, MatIconModule, MatButtonModule],
   templateUrl: './documents-page.html',
   styleUrl: './documents-page.scss'
 })
@@ -19,7 +19,22 @@ export class DocumentsPage {
 
   readonly selectedFile = signal<File | null>(null);
 
+  readonly view = signal<'thumbnail' | 'list'>('thumbnail');
+  readonly dragging = signal(false);
+  readonly target = signal<IndexedDocument | null>(null);
+  readonly status = documentStatus;
+
   constructor() {
+    for (const [message, busy] of [
+      [this.catalogue.uploadMessage, this.catalogue.uploading],
+      [this.catalogue.deleteMessage, this.catalogue.deletingId]
+    ] as const) {
+      effect(onCleanup => {
+        if (!message() || busy()) return;
+        const timer = window.setTimeout(() => message.set(''), 12000);
+        onCleanup(() => window.clearTimeout(timer));
+      });
+    }
     effect(onCleanup => {
       const pending = this.catalogue.documents().some(doc =>
         ['Processing', 'Uploading'].includes(documentStatus(doc)));
@@ -31,11 +46,27 @@ export class DocumentsPage {
 
   readonly canDelete = canDelete;
 
-  confirmDelete(doc: IndexedDocument): void {
+  requestDelete(doc: IndexedDocument, dialog: HTMLDialogElement): void {
     if (this.catalogue.deletingId() || !canDelete(doc)) return;
-    const message = 'Permanently delete "' + doc.documentName + '" and its indexed passages?'
-      + '\n\nDocument ID: ' + doc.documentId;
-    if (window.confirm(message)) this.catalogue.deleteDocument(doc);
+    this.target.set(doc);
+    dialog.showModal();
+  }
+
+  deleteConfirmed(dialog: HTMLDialogElement): void {
+    const doc = this.catalogue.documents().find(row => row.documentId === this.target()?.documentId);
+    dialog.close();
+    this.target.set(null);
+    if (doc) this.catalogue.deleteDocument(doc);
+  }
+
+  drop(event: DragEvent, input: HTMLInputElement): void {
+    event.preventDefault();
+    this.dragging.set(false);
+    if (this.catalogue.uploading()) return;
+    input.value = '';
+    const files = event.dataTransfer?.files;
+    this.selectedFile.set(files?.length === 1 ? files.item(0) : null);
+    this.catalogue.uploadMessage.set(files?.length === 1 ? '' : 'Choose one PDF at a time.');
   }
 
   choose(input: HTMLInputElement): void {

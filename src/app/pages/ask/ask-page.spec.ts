@@ -185,17 +185,17 @@ describe('DocuSense research flow', () => {
   it('offers refresh for an empty catalogue and recovers after a failed refresh', async () => {
     await harness.navigateByUrl('/documents', DocumentsPage);
     Array.from(visible().querySelectorAll('button')).find(button =>
-      /refresh list|retry document list/i.test(button.textContent))!.click();
+      /refresh list|retry document list|refresh documents/i.test(button.getAttribute('aria-label') || button.textContent))!.click();
     http.expectOne('/api/documents').flush([]);
     expect(visible().textContent).toContain('No documents yet');
     Array.from(visible().querySelectorAll('button')).find(button =>
-      /refresh list|retry document list/i.test(button.textContent))!.click();
+      /refresh list|retry document list|refresh documents/i.test(button.getAttribute('aria-label') || button.textContent))!.click();
     http.expectOne('/api/documents').flush(null, { status: 503, statusText: 'Unavailable' });
     expect(visible().textContent).toContain('Retry document list');
     Array.from(visible().querySelectorAll('button')).find(button =>
-      /refresh list|retry document list/i.test(button.textContent))!.click();
+      /refresh list|retry document list|refresh documents/i.test(button.getAttribute('aria-label') || button.textContent))!.click();
     http.expectOne('/api/documents').flush([{ documentId: docId, documentName: file, chunkCount: 2, lastIndexedPage: 1 }]);
-    expect(visible().querySelector('ds-document-card')).not.toBeNull();
+    expect(visible().querySelector('.document-card')).not.toBeNull();
   });
 
   it('filters the catalogue and restores the document from the empty state', async () => {
@@ -205,6 +205,6 @@ describe('DocuSense research flow', () => {
     filter.dispatchEvent(new Event('input'));
     expect(visible().textContent).toContain('No matching document');
     visible().querySelector<HTMLButtonElement>('.empty button')!.click();
-    expect(visible().querySelector('ds-document-card')).not.toBeNull();
+    expect(visible().querySelector('.document-card')).not.toBeNull();
   });
 });

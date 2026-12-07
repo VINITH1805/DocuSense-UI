@@ -33,3 +33,10 @@ footer { border-top: 1px solid var(--line); padding: 15px 20px; text-align: cent
   .brand { font-size: 1.4rem; }
   .current-page { display: none; }
 }
+ds-document-count { margin-left: auto; }
+ds-document-count + .avatar { margin-left: 0; }
+@media (max-width: 420px) {
+  .bar-inner:has(ds-document-count) { flex-wrap: wrap; padding-block: 7px; }
+  ds-document-count { order: 1; flex-basis: 100%; margin: 0; text-align: right; }
+  ds-document-count + .avatar { margin-left: auto; }
+}
