@@ -1,50 +1,45 @@
-<h1>Ask your archive</h1>
-<p class="lead">Research your document and see the evidence behind each answer.</p>
 <ds-catalogue-status />
-@if (selectedDocument(); as selected) {
-<div class="research-grid">
-  <div class="research-column">
-    <section class="composer panel" aria-label="Research a document">
-      <nav class="modes" aria-label="Research mode">
-        <a routerLink="/ask" [queryParams]="{ documentId: selected.documentId }" [class.chosen]="mode() === 'answer'" [attr.aria-current]="mode() === 'answer' ? 'page' : null">
-          <mat-icon>forum</mat-icon>Ask a question
-        </a>
-        <a routerLink="/ask" [queryParams]="{ mode: 'passages', documentId: selected.documentId }" [class.chosen]="mode() === 'passages'"
-           [attr.aria-current]="mode() === 'passages' ? 'page' : null"><mat-icon>manage_search</mat-icon>Find passages</a>
-      </nav>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="editor-form">
-        <label for="question">{{ mode() === 'answer' ? 'Your question' : 'What are you looking for?' }}</label>
-        <textarea #editor id="question" formControlName="question" rows="4" maxlength="500" [readOnly]="busy()"
-          aria-describedby="editor-hint" [attr.aria-invalid]="question.touched && question.invalid"
-          [placeholder]="mode() === 'answer' ? 'Ask about something in the document…' : 'Enter a topic or a question…'"></textarea>
-        <div class="editor-footer">
-          <span id="editor-hint" class="hint">
-            @if (question.touched && question.invalid) { Enter a question. }
-            @else { {{ draft().length }} / 500 }
-          </span>
-          <div class="form-actions">
-            @if (busy()) { <button mat-stroked-button type="button" (click)="cancel()">Cancel</button> }
-            <button mat-flat-button type="submit" [disabled]="busy() || !draft().trim() || question.invalid">
-              <mat-icon>{{ mode() === 'answer' ? 'forum' : 'search' }}</mat-icon>
-              {{ mode() === 'answer' ? 'Ask archive' : 'Search passages' }}
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-    <div aria-live="polite" class="notice">{{ notice() }}</div>
-    <ds-research-result [state]="state()" (retryRequested)="retry()" />
-    @if (state().kind === 'idle' && selected.documentName === manualName) {
-      <section class="prompts" aria-labelledby="suggestions-heading">
-        <h2 id="suggestions-heading">Suggested questions</h2>
-        @for (prompt of questions; track prompt) {
-          <button type="button" (click)="choosePrompt(prompt)"><mat-icon>chat_bubble_outline</mat-icon><span>{{ prompt }}</span></button>
-        }
-      </section>
+@if (selectedDocument(); as doc) {
+  <header class="mast"><div><span class="kicker">Ask archive</span><h1>{{ doc.documentName }}</h1>
+    <p>{{ doc.chunkCount }} indexed {{ doc.chunkCount === 1 ? 'passage' : 'passages' }} · Last indexed page {{ doc.lastIndexedPage }}</p></div>
+    <a mat-stroked-button routerLink="/documents">Change document</a>
+  </header>
+  <div class="desk" [class.reading]="reader()">
+    @if (reader(); as location) {
+      <aside><h2 #readerHeading class="sr-only" tabindex="-1">Extracted text of {{ doc.documentName }}</h2>
+        <ds-source-reader [documentId]="doc.documentId" [location]="location" (closed)="closeReader()" /></aside>
     }
+    <section class="conversation">
+      <div class="bar"><h2>Questions &amp; answers</h2>
+        <div class="chat-tools">
+          <button mat-button type="button" [disabled]="!canClear()" (click)="clearChat()">Clear chat</button>
+        <button mat-button #openButton (click)="reader() ? closeReader() : openReader()" [attr.aria-expanded]="!!reader()">
+          <mat-icon>menu_book</mat-icon>{{ reader() ? 'Hide text' : 'Open document' }}</button></div></div>
+      @if (!previous().length && state().kind === 'idle') {
+        <div class="welcome"><mat-icon>format_quote</mat-icon><h2>What would you like to know?</h2>
+          <p>Ask about this document, then open the cited passage to check the answer.</p></div>
+        @if (doc.documentName === manualName) {
+          <div class="prompts">@for (prompt of questions; track prompt) {
+            <button type="button" (click)="choosePrompt(prompt)">{{ prompt }}</button>
+          }</div>
+        }
+      }
+      @for (turn of previous(); track $index) {
+        <ds-research-result [state]="turn" (openChunk)="openReader($event)" />
+      }
+      <ds-research-result [state]="state()" (retryRequested)="retry()" (openChunk)="openReader($event)" />
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label for="question">Your question</label>
+        <textarea #editor id="question" rows="2" formControlName="question" maxlength="500" [readOnly]="busy()"
+          aria-describedby="editor-hint" placeholder="Ask about this document…"></textarea>
+        <div class="editor-footer"><small id="editor-hint">@if (question.touched && question.invalid) { Enter a question. } @else { {{ draft().length }} / 500 }</small>
+          <div class="form-actions">@if (busy()) { <button mat-button type="button" (click)="cancel()">Cancel</button> }
+            <button mat-flat-button type="submit" [disabled]="busy() || question.invalid"><mat-icon>arrow_upward</mat-icon>Ask</button>
+          </div></div>
+      </form>
+      <p role="status" class="notice">{{ notice() }}</p>
+    </section>
   </div>
-  <div class="context-column"><ds-document-card [document]="selected" [selected]="true" /></div>
-</div>
 } @else if (catalogue.documents().length) {
   <p role="status">This document is unavailable. <a routerLink="/documents">Choose an indexed document</a>.</p>
 }
