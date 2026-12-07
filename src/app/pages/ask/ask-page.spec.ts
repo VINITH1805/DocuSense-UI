@@ -46,6 +46,31 @@ describe('DocuSense research flow', () => {
     visible().querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   }
 
+  it('returns keyboard focus to Open document when the reader emits Close', () => {
+    const toggle = visible().querySelector<HTMLButtonElement>('button[aria-expanded]')!;
+    toggle.click();
+    const reader = visible().querySelector('ds-source-reader')!;
+    http.expectOne(r => r.url.endsWith('/reader')).flush({total: 0});
+    reader.querySelector<HTMLButtonElement>('header button')!.click();
+    expect(visible().querySelector('ds-source-reader')).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('clears previous answers and cancels a pending reply', () => {
+    submit('First question');
+    http.expectOne('/api/ask').flush(result);
+    submit('Another question');
+    const pending = http.expectOne('/api/ask');
+    visible().querySelector<HTMLButtonElement>('.chat-tools button')!.click();
+    expect(pending.cancelled).toBe(true);
+    expect(visible().querySelector('.result')).toBeNull();
+    expect(page.previous()).toEqual([]);
+    expect(page.question.value).toBe('');
+    expect(page.canClear()).toBe(false);
+    expect(page.selectedDocument()?.documentId).toBe(docId);
+    expect(document.body.textContent).toContain('Conversation cleared.');
+  });
+
   it('keeps empty and whitespace-only questions local', () => {
     expect(visible().querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(true);
     submit('   ');
@@ -72,7 +97,7 @@ describe('DocuSense research flow', () => {
     expect(visible().textContent).toContain(result.answer);
     expect(visible().querySelector('blockquote')!.textContent).toBe(source.quote);
     expect(visible().textContent).toContain('Page 1 · Chunk 2');
-    expect(JSON.parse(visible().querySelector('.api-json pre')!.textContent!)).toEqual(result);
+    expect(visible().textContent).toContain('Read cited passage');
   });
 
   it.each([{ answer: 'The manual does not specify a time.', source: null }, { answer: 'Insufficient evidence.' }])(
@@ -92,23 +117,27 @@ describe('DocuSense research flow', () => {
     expect(visible().querySelector('blockquote')!.textContent).toBe('Department: IT Infrastructure');
   });
 
-  it('uses only the search endpoint and renders passage text and page ranges', async () => {
-    await harness.navigateByUrl('/ask?mode=passages', AskPage);
-    submit('listener');
-    const req = http.expectOne('/api/search');
-    expect(req.request.body).toEqual({ question: 'listener', documentId: docId, limit: 5 });
-    http.expectNone('/api/ask');
-    req.flush([{ documentId: docId, documentName: file, pageNumber: 1, endPageNumber: 2, chunkIndex: 1, chunkText: 'Use <em>TCP</em>.', cosineDistance: 0.2684 }]);
-    expect(visible().textContent).toContain('Pages 1–2 · Chunk 1');
-    expect(visible().textContent).toContain('Use <em>TCP</em>.');
-    expect(visible().querySelector('.passage em')).toBeNull();
-  });
-
-  it('renders an empty search result', async () => {
-    await harness.navigateByUrl('/ask?mode=passages', AskPage);
-    submit('no passages');
-    http.expectOne('/api/search').flush([]);
-    expect(visible().textContent).toContain('No passages found');
+  it('opens the cited chunk, searches stored text, and reads the next match', () => {
+    submit('Which port?');
+    http.expectOne('/api/ask').flush(result);
+    visible().querySelector<HTMLButtonElement>('.result button')!.click();
+    visible();
+    const readerUrl = '/api/documents/' + docId + '/reader';
+    const request = http.expectOne(r => r.url === readerUrl && r.params.get('chunk') === '2');
+    const passage = { position: 2, chunkIndex: 2, pageNumber: 1, endPageNumber: 1, text: '<em>UDP</em>' };
+    request.flush({total: 2, passage});
+    expect(visible().querySelector('.leaf p')!.textContent).toBe('<em>UDP</em>');
+    expect(visible().querySelector('.leaf em')).toBeNull();
+    const reader = visible().querySelector('ds-source-reader')!;
+    reader.querySelector('input')!.value = 'UDP';
+    reader.querySelector('form')!.dispatchEvent(new Event('submit', {cancelable:true}));
+    http.expectOne(r => r.url === readerUrl && r.params.get('search') === 'UDP')
+      .flush({total:2, passage:{...passage, position:1}});
+    visible();
+    reader.querySelectorAll('nav button').item(1).dispatchEvent(new Event('click'));
+    http.expectOne(r => r.url === readerUrl && r.params.get('position') === '2')
+      .flush({total:2, passage});
+    http.expectNone('/api/search');
   });
 
   it('retries the submitted question after a 503 and clears the error on success', () => {
@@ -153,27 +182,25 @@ describe('DocuSense research flow', () => {
     expect(visible().querySelector('textarea')!.value).toBe('Which port?');
   });
 
-  it('discards pending requests when switching modes or leaving the page', async () => {
+  it('cancels an Ask request when the selected document changes', async () => {
     submit('Which port?');
-    const ask = http.expectOne('/api/ask');
-    await harness.navigateByUrl('/ask?mode=passages', AskPage);
-    expect(ask.cancelled).toBe(true);
-    expect(visible().textContent).not.toContain('Waiting for DocuSense');
-    submit('Which port?');
-    const search = http.expectOne('/api/search');
-    await harness.navigateByUrl('/documents', DocumentsPage);
-    expect(search.cancelled).toBe(true);
+    const req = http.expectOne('/api/ask');
+    await harness.navigateByUrl('/ask?documentId=' + otherId, AskPage);
+    expect(req.cancelled).toBe(true);
+    submit('Which document?');
+    const next = http.expectOne('/api/ask');
+    expect(next.request.body.documentId).toBe(otherId);
+    next.flush({answer:'Insufficient evidence.', source:null});
   });
 
-  it('scopes both requests to the selected second document', async () => {
-    for (const mode of ['answer', 'passages']) {
-      await harness.navigateByUrl('/ask?documentId=' + otherId + '&mode=' + mode, AskPage);
-      submit('Find a passage');
-      const req = http.expectOne(mode === 'answer' ? '/api/ask' : '/api/search');
-      expect(req.request.body.documentId).toBe(otherId);
-      if (mode === 'answer') req.flush({ answer: 'Insufficient evidence', source: null });
-      else req.flush([]);
-    }
+  it('keeps answered questions together and clears them on document change', async () => {
+    submit('First question');
+    http.expectOne('/api/ask').flush(result);
+    submit('Second question');
+    http.expectOne('/api/ask').flush(result);
+    expect(visible().querySelectorAll('.result').length).toBe(2);
+    await harness.navigateByUrl('/ask?documentId=' + otherId, AskPage);
+    expect(visible().querySelector('.result')).toBeNull();
   });
 
   it('prevents an unknown filename from falling back to another document', async () => {

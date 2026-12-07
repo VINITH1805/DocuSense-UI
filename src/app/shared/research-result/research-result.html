@@ -15,7 +15,7 @@
       <h2>{{ current.result.source ? 'Answer' : 'Insufficient evidence' }}</h2>
       <p class="asked">{{ current.question }}</p>
       <p class="answer">{{ current.result.answer || 'The document does not provide enough evidence to answer this question.' }}</p>
-      @if (current.result.source; as source) { <ds-citation [source]="source" /> }
+      @if (current.result.source; as source) { <ds-citation [source]="source" /><button mat-button type="button" (click)="openChunk.emit(source.chunkIndex)">Read cited passage</button> }
     </section>
   }
   @case ('passages') {
@@ -42,9 +42,4 @@
       }
     </section>
   }
-}
-@if (current.kind === 'answer' || current.kind === 'passages') {
-  <details class="api-json"><summary>View API response</summary>
-    <pre tabindex="0" aria-label="JSON response">{{ (current.kind === 'answer' ? current.result : current.hits) | json }}</pre>
-  </details>
 }

@@ -31,7 +31,8 @@ export class DocumentsPage {
     ] as const) {
       effect(onCleanup => {
         if (!message() || busy()) return;
-        const timer = window.setTimeout(() => message.set(''), 12000);
+        const duration = message === this.catalogue.deleteMessage ? 4000 : 12000;
+        const timer = window.setTimeout(() => message.set(''), duration);
         onCleanup(() => window.clearTimeout(timer));
       });
     }
