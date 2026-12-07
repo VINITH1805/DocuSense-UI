@@ -49,3 +49,12 @@ p { margin: .65rem 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.mat-mdc-snack-bar-container.docusense-chat-toast {
+  @include mat.snack-bar-overrides((
+    container-color: #214538,
+    supporting-text-color: white,
+    button-color: white,
+    container-shape: 10px
+  ));
+}
