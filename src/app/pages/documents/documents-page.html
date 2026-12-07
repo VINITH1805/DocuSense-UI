@@ -1,39 +1,67 @@
 <h1>Documents</h1>
-<section class="upload panel" aria-label="Upload a PDF">
-  <label for="upload-file">Choose a PDF <small>(up to 5 MB)</small></label>
-  <input #picker id="upload-file" type="file" accept=".pdf,application/pdf"
-    [disabled]="catalogue.uploading()" (change)="choose(picker)">
-  <button type="button" mat-flat-button [disabled]="!selectedFile() || catalogue.uploading()"
-    (click)="submit(picker)">Upload PDF</button>
-  <p role="status" aria-live="polite">{{ catalogue.uploadMessage() }}</p>
+<section class="upload" aria-label="Upload a PDF" [class.dragging]="dragging()"
+  (dragover)="$event.preventDefault(); dragging.set(!catalogue.uploading())"
+  (dragleave)="dragging.set(false)" (drop)="drop($event, picker)">
+  <mat-icon class="upload-icon">upload_file</mat-icon>
+  <div class="selection"><h2>{{ selectedFile()?.name || 'Drop a PDF here' }}</h2>
+    <small>One PDF at a time · Up to 5 MB</small></div>
+  <div class="upload-actions">
+    <input class="sr-only" id="pdf-picker" #picker type="file" accept=".pdf,application/pdf"
+      [disabled]="catalogue.uploading()" (change)="choose(picker)">
+    <label class="browse" for="pdf-picker">Choose file</label>
+    <button mat-flat-button type="button" (click)="submit(picker)" [disabled]="!selectedFile() || catalogue.uploading()">Upload PDF</button>
+  </div>
 </section>
-<p role="status" aria-live="polite">{{ catalogue.deleteMessage() }}</p>
 <ds-catalogue-status />
 @if (catalogue.documents().length) {
-  <label class="filter"><mat-icon>search</mat-icon>
-    <input #searchBox type="search" aria-label="Filter by document title"
-      placeholder="Filter by document title" [value]="filter()" (input)="filter.set(searchBox.value)">
-  </label>
-  <button mat-stroked-button type="button" (click)="catalogue.refresh()">Refresh list</button>
-  @if (matches().length) {
-    <div class="catalogue-grid">
-      @for (document of matches(); track document.documentId) {
-        <ds-document-card [document]="document">
-          @if (document.hasOriginal) {
-            <button type="button" mat-button class="delete-document"
-              [attr.aria-label]="'Delete ' + document.documentName"
-              [disabled]="!canDelete(document) || catalogue.deletingId() !== null"
-              (click)="confirmDelete(document)">
-              {{ document.status === 'Deleting' ? 'Retry deletion' : 'Delete' }}
-            </button>
-          }
-        </ds-document-card>
-      }
+  <div class="tools">
+    <label class="search"><mat-icon>search</mat-icon><input #search type="search" placeholder="Search by filename"
+      aria-label="Search by filename" [value]="filter()" (input)="filter.set(search.value)"></label>
+    <div class="switch" role="group" aria-label="Document view">
+      <button aria-label="Thumbnail view" title="Thumbnail view" [attr.aria-pressed]="view() === 'thumbnail'" (click)="view.set('thumbnail')"><mat-icon>grid_view</mat-icon></button>
+      <button aria-label="List view" title="List view" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')"><mat-icon>view_list</mat-icon></button>
     </div>
-  } @else {
-    <section class="empty panel" aria-live="polite">
-      <h2>No matching document</h2>
-      <button mat-stroked-button (click)="filter.set(''); searchBox.focus()">Clear filter</button>
-    </section>
-  }
+    <button mat-icon-button aria-label="Refresh documents" title="Refresh documents" (click)="catalogue.refresh()"><mat-icon>refresh</mat-icon></button>
+  </div>
+  <div class="shelf" [class.rows]="view() === 'list'">
+    @for (doc of matches(); track doc.documentId) {
+      <article class="document-card">
+        <div class="jacket" aria-hidden="true"><mat-icon>article</mat-icon><span>PDF</span></div>
+        <div class="info"><h2 [title]="doc.documentName">{{ doc.documentName }}</h2>
+          <strong class="status" [attr.data-state]="status(doc)">{{ status(doc) }}</strong>
+          <p class="facts">@switch (status(doc)) {
+            @case ('Ready') { {{ doc.chunkCount }} {{ doc.chunkCount === 1 ? 'passage' : 'passages' }} · Last indexed page {{ doc.lastIndexedPage }} }
+            @case ('Failed') { {{ doc.indexingError || 'The PDF could not be indexed.' }} }
+            @case ('Processing') { Waiting for indexing to finish. }
+            @case ('Deleting') { Deletion pending. Retry to finish cleanup. }
+            @default { Saving the original PDF. }
+          }</p>
+        </div>
+        <div class="actions">
+          @if (status(doc) === 'Ready' && catalogue.deletingId() !== doc.documentId) {
+            <a mat-stroked-button routerLink="/ask" [queryParams]="{ documentId: doc.documentId }" [attr.aria-label]="'Ask about ' + doc.documentName">Ask document</a>
+          } @else { <button mat-stroked-button disabled>Ask document</button> }
+          @if (doc.hasOriginal) {
+            <button mat-icon-button class="delete-document" [attr.aria-label]="(status(doc) === 'Deleting' ? 'Retry deletion of ' : 'Delete ') + doc.documentName"
+              [title]="status(doc) === 'Deleting' ? 'Retry deletion' : 'Delete document'"
+              [disabled]="!canDelete(doc) || catalogue.deletingId() !== null" (click)="requestDelete(doc, confirmBox)">
+              <mat-icon>{{ status(doc) === 'Deleting' ? 'restart_alt' : 'delete_outline' }}</mat-icon></button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="empty panel"><h2>No matching document</h2><button mat-stroked-button (click)="filter.set(''); search.focus()">Clear search</button></div>
+    }
+  </div>
 }
+<dialog #confirmBox aria-labelledby="delete-title" aria-describedby="delete-description" (close)="target.set(null)">
+  <mat-icon>delete_outline</mat-icon><h2 id="delete-title">Delete this document?</h2>
+  <p id="delete-description">This permanently removes <strong>{{ target()?.documentName }}</strong> and its indexed passages.</p>
+  <div class="dialog-actions"><button mat-stroked-button autofocus (click)="confirmBox.close()">Cancel</button>
+    <button class="danger" (click)="deleteConfirmed(confirmBox)">Delete document</button></div>
+</dialog>
+<div class="toasts" aria-live="polite" aria-atomic="false">
+  @for (notice of [catalogue.uploadMessage, catalogue.deleteMessage]; track notice) {
+    @if (notice()) { <div class="toast"><span>{{ notice() }}</span><button mat-icon-button aria-label="Dismiss notification" (click)="notice.set('')"><mat-icon>close</mat-icon></button></div> }
+  }
+</div>
