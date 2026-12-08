@@ -17,7 +17,6 @@
         <span class="brand-mark" aria-hidden="true"><mat-icon>auto_stories</mat-icon></span>DocuSense
       </a>
       <span class="current-page">{{ page() }}</span>
-      @if (page() === "Documents") { <ds-document-count /> }
       <button type="button" class="avatar" [matMenuTriggerFor]="accountMenu"
         [attr.aria-label]="'Account menu for ' + session.name()">{{ initials() }}</button>
       <mat-menu #accountMenu="matMenu" xPosition="before">
