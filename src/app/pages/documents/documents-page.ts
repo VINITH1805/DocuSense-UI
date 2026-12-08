@@ -1,13 +1,14 @@
-import { Component, inject, computed, effect, signal } from '@angular/core';
+import { Component, inject, computed, effect, signal, DestroyRef } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { canDelete, documentStatus, DocumentsService, IndexedDocument } from '../../core/documents.service';
 import { CatalogueStatus } from '../../shared/catalogue-status/catalogue-status';
 import { RouterLink } from '@angular/router';
+import { DocumentCount } from '../../shared/document-count';
 
 @Component({
   selector: 'ds-documents-page',
-  imports: [CatalogueStatus, RouterLink, MatIconModule, MatButtonModule],
+  imports: [CatalogueStatus, RouterLink, MatIconModule, MatButtonModule, DocumentCount],
   templateUrl: './documents-page.html',
   styleUrl: './documents-page.scss'
 })
@@ -19,7 +20,17 @@ export class DocumentsPage {
 
   readonly selectedFile = signal<File | null>(null);
 
-  readonly view = signal<'thumbnail' | 'list'>('thumbnail');
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly mobileQuery =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 620px)')
+    : null;
+  private hasUserToggledView = false;
+
+  // Uses 'thumbnail' | 'list' to match your existing template
+  readonly view = signal<'thumbnail' | 'list'>(
+    this.mobileQuery?.matches ? 'list' : 'thumbnail'
+  );
   readonly dragging = signal(false);
   readonly target = signal<IndexedDocument | null>(null);
   readonly status = documentStatus;
@@ -43,6 +54,17 @@ export class DocumentsPage {
       const timer = window.setInterval(() => this.catalogue.refresh(), 5000);
       onCleanup(() => window.clearInterval(timer));
     });
+
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (!this.hasUserToggledView) {
+        this.view.set(event.matches ? 'list' : 'thumbnail');
+      }
+    };
+
+    this.mobileQuery?.addEventListener('change', handleViewportChange);
+    this.destroyRef.onDestroy(() =>
+      this.mobileQuery?.removeEventListener('change', handleViewportChange)
+    );
   }
 
   readonly canDelete = canDelete;
@@ -82,5 +104,10 @@ export class DocumentsPage {
     this.catalogue.upload(file);
     input.value = '';
     this.selectedFile.set(null);
+  }
+
+  setView(mode: 'thumbnail' | 'list'): void {
+    this.hasUserToggledView = true;
+    this.view.set(mode);
   }
 }

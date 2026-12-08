@@ -10,7 +10,7 @@ import { filter, map } from 'rxjs';
 
 @Component({
   selector: 'ds-root',
-  imports: [DocumentCount, SignInPage, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatMenuModule],
+  imports: [ SignInPage, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatMenuModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
