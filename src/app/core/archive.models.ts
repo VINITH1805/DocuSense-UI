@@ -1,4 +1,4 @@
-export type QueryMode = 'answer' | 'passages';
+export type QueryMode = "answer" | "passages";
 
 export interface ArchiveRequest {
   question: string;
@@ -35,11 +35,11 @@ export interface RequestFailure {
 }
 
 export type ResearchState =
-  | { kind: 'idle' }
-  | { kind: 'loading'; question: string }
-  | { kind: 'answer'; question: string; result: AskResponse }
-  | { kind: 'passages'; question: string; hits: SearchHit[] }
-  | { kind: 'error'; question: string; error: RequestFailure };
+  | { kind: "idle" }
+  | { kind: "loading"; question: string }
+  | { kind: "answer"; question: string; result: AskResponse }
+  | { kind: "passages"; question: string; hits: SearchHit[] }
+  | { kind: "error"; question: string; error: RequestFailure };
 
 export function pageLabel(location: PassageLocation): string {
   if (location.endPageNumber && location.endPageNumber > location.pageNumber) {

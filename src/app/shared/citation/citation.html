@@ -1,8 +1,13 @@
 <details open>
-  <summary><mat-icon>format_quote</mat-icon><span>Source passage</span><span class="caret" aria-hidden="true"></span></summary>
+  <summary>
+    <mat-icon>format_quote</mat-icon><span>Source passage</span
+    ><span class="caret" aria-hidden="true"></span>
+  </summary>
   <div class="source-body">
     <strong>{{ source().documentName }}</strong>
-    <div class="meta">{{ pageLabel(source()) }} · Chunk {{ source().chunkIndex }}</div>
+    <div class="meta">
+      {{ pageLabel(source()) }} · Chunk {{ source().chunkIndex }}
+    </div>
     <blockquote>{{ source().quote }}</blockquote>
   </div>
 </details>

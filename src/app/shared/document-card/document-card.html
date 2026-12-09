@@ -1,4 +1,8 @@
-<article class="document-card" [class.selected]="selected()" [attr.aria-label]="document().documentName">
+<article
+  class="document-card"
+  [class.selected]="selected()"
+  [attr.aria-label]="document().documentName"
+>
   <div class="cover" aria-hidden="true">
     <span class="type-tag">File</span>
     <div class="binding"></div>
@@ -8,29 +12,43 @@
     </div>
   </div>
   <div class="card-body">
-    <div class="document-context"><mat-icon>description</mat-icon>{{ selected() ? 'Selected document' : 'Reference document' }}</div>
+    <div class="document-context">
+      <mat-icon>description</mat-icon>{{ selected() ? 'Selected document' :
+      'Reference document' }}
+    </div>
     <h3>{{ document().documentName }}</h3>
     <p><strong>{{ status() }}</strong></p>
     @if (status() === 'Ready') {
-    <div class="facts">{{ document().chunkCount }} indexed {{ document().chunkCount === 1 ? 'passage' : 'passages' }} <span>·</span> Last indexed page {{ document().lastIndexedPage }}</div>
+    <div class="facts">
+      {{ document().chunkCount }} indexed {{ document().chunkCount === 1 ?
+      'passage' : 'passages' }} <span>·</span> Last indexed page {{
+      document().lastIndexedPage }}
+    </div>
     } @else if (status() === 'Failed') {
-      <p>{{ document().indexingError || 'The document could not be processed.' }}</p>
+    <p>
+      {{ document().indexingError || 'The document could not be processed.' }}
+    </p>
     } @else if (status() === 'Deleting') {
-      <p>Deletion pending. You can retry from Documents.</p>
+    <p>Deletion pending. You can retry from Documents.</p>
     } @else if (status() === 'Processing') {
-      <p>Waiting for indexing to finish.</p>
+    <p>Waiting for indexing to finish.</p>
     } @else {
-      <p>Saving the original PDF.</p>
-    }
-    @if (!selected() && document().documentName === manual.fileName) {
-      <div class="facts">{{ manual.department }} · {{ manual.publicationDate }}</div>
-    }
-    @if (selected()) {
-      <a class="text-link" routerLink="/documents">Choose another document</a>
+    <p>Saving the original PDF.</p>
+    } @if (!selected() && document().documentName === manual.fileName) {
+    <div class="facts">
+      {{ manual.department }} · {{ manual.publicationDate }}
+    </div>
+    } @if (selected()) {
+    <a class="text-link" routerLink="/documents">Choose another document</a>
     } @else if (status() === 'Ready') {
-      <a mat-stroked-button routerLink="/ask" [queryParams]="{ documentId: document().documentId }">Ask this document</a>
+    <a
+      mat-stroked-button
+      routerLink="/ask"
+      [queryParams]="{ documentId: document().documentId }"
+      >Ask this document</a
+    >
     } @else {
-      <button mat-stroked-button disabled>Ask this document</button>
+    <button mat-stroked-button disabled>Ask this document</button>
     }
     <ng-content />
   </div>

@@ -15,6 +15,13 @@
     <h2>{{ selectedFile()?.name || 'Drop a PDF here' }}</h2>
     <small>One PDF at a time · Up to 5 MB</small>
   </div>
+  <p class="upload-notice">
+    Try the
+    <a href="demo/archive-guide.pdf" download>sample archive guide (PDF)</a>.
+    Gemini processes the extracted text when you upload, and your question and
+    selected passages when you ask. Use public or synthetic material and keep
+    personal or confidential information out of documents and questions.
+  </p>
   <div class="upload-actions">
     <input
       class="sr-only"
@@ -51,23 +58,23 @@
   /></label>
   <div class="switch" role="group" aria-label="Document view">
     <button
-  type="button"
-  aria-label="Thumbnail view"
-  title="Thumbnail view"
-  [attr.aria-pressed]="view() === 'thumbnail'"
-  (click)="setView('thumbnail')"
->
-  <mat-icon>grid_view</mat-icon>
-</button>
-<button
-  type="button"
-  aria-label="List view"
-  title="List view"
-  [attr.aria-pressed]="view() === 'list'"
-  (click)="setView('list')"
->
-  <mat-icon>view_list</mat-icon>
-</button>
+      type="button"
+      aria-label="Thumbnail view"
+      title="Thumbnail view"
+      [attr.aria-pressed]="view() === 'thumbnail'"
+      (click)="setView('thumbnail')"
+    >
+      <mat-icon>grid_view</mat-icon>
+    </button>
+    <button
+      type="button"
+      aria-label="List view"
+      title="List view"
+      [attr.aria-pressed]="view() === 'list'"
+      (click)="setView('list')"
+    >
+      <mat-icon>view_list</mat-icon>
+    </button>
   </div>
   <button
     mat-icon-button
