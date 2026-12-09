@@ -1,1 +1,3 @@
-/*    /index.html    200
+/api/*           https://docusense-api-e906.onrender.com/api/:splat      200
+/signin-google   https://docusense-api-e906.onrender.com/signin-google   200
+/*               /index.html                                   200
