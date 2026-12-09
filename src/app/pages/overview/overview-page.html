@@ -4,52 +4,83 @@
     <p>Ask a question about a PDF and follow the answer back to its source.</p>
     <div class="actions">
       @if (readyCount()) {
-        <a class="primary" routerLink="/ask"><mat-icon>forum</mat-icon>Ask your archive</a>
+      <a class="primary" routerLink="/ask"
+        ><mat-icon>forum</mat-icon>Ask your archive</a
+      >
       }
-      <a [class.primary]="!readyCount()" routerLink="/documents"><mat-icon>folder_open</mat-icon>Browse documents</a>
+      <a [class.primary]="!readyCount()" routerLink="/documents"
+        ><mat-icon>folder_open</mat-icon>Browse documents</a
+      >
     </div>
   </div>
   @if (catalogue.state().kind === 'ready') {
-    <dl class="metrics">
-      <div><dt>Documents</dt><dd>{{ documents().length }}</dd></div>
-      <div><dt>Ready to ask</dt><dd>{{ readyCount() }}</dd></div>
-    </dl>
+  <dl class="metrics">
+    <div>
+      <dt>Documents</dt>
+      <dd>{{ documents().length }}</dd>
+    </div>
+    <div>
+      <dt>Ready to ask</dt>
+      <dd>{{ readyCount() }}</dd>
+    </div>
+  </dl>
   }
 </section>
 
 <section class="archive" aria-labelledby="archive-title">
   <div class="section-heading">
     <h2 id="archive-title">In your archive</h2>
-    @if (documents().length) { <a routerLink="/documents">View all documents <mat-icon>arrow_forward</mat-icon></a> }
+    @if (documents().length) {
+    <a routerLink="/documents"
+      >View all documents <mat-icon>arrow_forward</mat-icon></a
+    >
+    }
   </div>
   <ds-catalogue-status />
   @if (preview().length) {
-    <ul class="document-list">
-      @for (doc of preview(); track doc.documentId) {
-        <li>
-          <span class="file-icon" aria-hidden="true"><mat-icon>description</mat-icon></span>
-          <div class="file-copy">
-            <strong>{{ doc.documentName }}</strong>
-            <span>{{ status(doc) }} @if (status(doc) === 'Ready') { · {{ doc.chunkCount }} indexed {{ doc.chunkCount === 1 ? 'passage' : 'passages' }} }</span>
-          </div>
-          @if (status(doc) === 'Ready') {
-            <a class="row-link" routerLink="/ask" [queryParams]="{ documentId: doc.documentId }" [attr.aria-label]="'Ask about ' + doc.documentName">Ask <mat-icon>arrow_forward</mat-icon></a>
-          }
-        </li>
+  <ul class="document-list">
+    @for (doc of preview(); track doc.documentId) {
+    <li>
+      <span class="file-icon" aria-hidden="true"
+        ><mat-icon>description</mat-icon></span
+      >
+      <div class="file-copy">
+        <strong>{{ doc.documentName }}</strong>
+        <span
+          >{{ status(doc) }} @if (status(doc) === 'Ready') { · {{ doc.chunkCount
+          }} indexed {{ doc.chunkCount === 1 ? 'passage' : 'passages' }} }</span
+        >
+      </div>
+      @if (status(doc) === 'Ready') {
+      <a
+        class="row-link"
+        routerLink="/ask"
+        [queryParams]="{ documentId: doc.documentId }"
+        [attr.aria-label]="'Ask about ' + doc.documentName"
+        >Ask <mat-icon>arrow_forward</mat-icon></a
+      >
       }
-    </ul>
+    </li>
+    }
+  </ul>
   }
 </section>
 @if (manual(); as guide) {
-  <section class="suggestions" aria-labelledby="prompts-title">
-    <div class="section-heading"><h2 id="prompts-title">Suggested questions</h2></div>
-    <p class="prompt-source">From {{ guide.documentName }}</p>
-    <div class="prompt-grid">
-      @for (question of questions; track question) {
-        <a routerLink="/ask" [queryParams]="{ prompt: $index + 1, documentId: guide.documentId }">
-          <mat-icon aria-hidden="true">chat_bubble_outline</mat-icon><span>{{ question }}</span>
-        </a>
-      }
-    </div>
-  </section>
+<section class="suggestions" aria-labelledby="prompts-title">
+  <div class="section-heading">
+    <h2 id="prompts-title">Suggested questions</h2>
+  </div>
+  <p class="prompt-source">From {{ guide.documentName }}</p>
+  <div class="prompt-grid">
+    @for (question of questions; track question) {
+    <a
+      routerLink="/ask"
+      [queryParams]="{ prompt: $index + 1, documentId: guide.documentId }"
+    >
+      <mat-icon aria-hidden="true">chat_bubble_outline</mat-icon
+      ><span>{{ question }}</span>
+    </a>
+    }
+  </div>
+</section>
 }

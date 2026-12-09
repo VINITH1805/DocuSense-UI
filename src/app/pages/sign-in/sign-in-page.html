@@ -1,8 +1,15 @@
 <div class="landing">
   <header>
     <div class="bar">
-      <span class="brand"><span class="brand-mark"><mat-icon>auto_stories</mat-icon></span>DocuSense</span>
-      <button class="example-link" type="button" (click)="showExample(passage, exampleTitle)">
+      <span class="brand"
+        ><span class="brand-mark"><mat-icon>auto_stories</mat-icon></span
+        >DocuSense</span
+      >
+      <button
+        class="example-link"
+        type="button"
+        (click)="showExample(passage, exampleTitle)"
+      >
         Explore the example <mat-icon>south_east</mat-icon>
       </button>
     </div>
@@ -10,45 +17,76 @@
 
   <main class="spread">
     <section class="intro" aria-labelledby="intro-title">
-      <h1 id="intro-title">Ask your PDF.<br><em>Find the passage.</em></h1>
-      <p class="lede">Bring a manual, a guide, or your own notes. Ask a question and see the page and passage behind the answer.</p>
+      <h1 id="intro-title">Ask your PDF.<br /><em>Find the passage.</em></h1>
+      <p class="lede">
+        Bring a manual, a guide, or your own notes. Ask a question and see the
+        page and passage behind the answer.
+      </p>
       <div class="entry">
-        @switch (session.state()) {
-          @case ('guest') {
-            <a class="google" href="/api/auth/login">
-              <img src="sign-in/google-sign-in.png" width="198" height="44" alt="Sign in with Google">
-            </a>
-          }
-          @case ('error') {
-            <p role="alert">Couldn’t reach your workspace.</p>
-            <button class="retry" type="button" (click)="session.load()">Try again</button>
-          }
-          @default { <p role="status">Checking your session…</p> }
-        }
+        @switch (session.state()) { @case ('guest') {
+        <a class="google" href="/api/auth/login">
+          <img
+            src="sign-in/google-sign-in.png"
+            width="198"
+            height="44"
+            alt="Sign in with Google"
+          />
+        </a>
+        } @case ('error') {
+        <p role="alert">Couldn’t reach your workspace.</p>
+        <button class="retry" type="button" (click)="session.load()">
+          Try again
+        </button>
+        } @default {
+        <p role="status">Checking your session…</p>
+        } }
       </div>
     </section>
 
     <article class="exhibit" aria-labelledby="sample-title">
       <div class="cover">
-        <div class="cover-top"><span><mat-icon>description</mat-icon> Sample PDF</span><span>Page 1</span></div>
+        <div class="cover-top">
+          <span><mat-icon>description</mat-icon> Sample PDF</span
+          ><span>Page 1</span>
+        </div>
         <div class="orbit" aria-hidden="true"></div>
-        <img class="moon" src="sign-in/lunar-near-side.webp" width="720" height="699" alt="">
-        <h2 id="sample-title">Lunar<br><em>atlas</em></h2>
+        <img
+          class="moon"
+          src="sign-in/lunar-near-side.webp"
+          width="720"
+          height="699"
+          alt=""
+        />
+        <h2 id="sample-title">Lunar<br /><em>atlas</em></h2>
       </div>
       <div class="annotation">
         <p class="label">Sample question</p>
-        <h3 #exampleTitle tabindex="-1">Which spacecraft mapped this side of the Moon?</h3>
+        <h3 #exampleTitle tabindex="-1">
+          Which spacecraft mapped this side of the Moon?
+        </h3>
         <p class="answer">The Lunar Reconnaissance Orbiter.</p>
         <details #passage>
-          <summary><mat-icon>format_quote</mat-icon> Source passage <span>p. 1</span><mat-icon class="expand">expand_more</mat-icon></summary>
-          <blockquote>Cameras aboard the Lunar Reconnaissance Orbiter mapped the side of the Moon that faces Earth.</blockquote>
+          <summary>
+            <mat-icon>format_quote</mat-icon> Source passage <span>p. 1</span
+            ><mat-icon class="expand">expand_more</mat-icon>
+          </summary>
+          <blockquote>
+            Cameras aboard the Lunar Reconnaissance Orbiter mapped the side of
+            the Moon that faces Earth.
+          </blockquote>
         </details>
       </div>
     </article>
   </main>
 
-  <footer><div>
-    <span>AI-generated answers can contain errors. Check the cited passage.</span>
-    <a href="https://science.nasa.gov/resource/lunar-near-side/">Lunar image · NASA/GSFC/ASU</a>
-  </div></footer>
+  <footer>
+    <div>
+      <span
+        >AI-generated answers can contain errors. Check the cited passage.</span
+      >
+      <a href="https://science.nasa.gov/resource/lunar-near-side/"
+        >Lunar image · NASA/GSFC/ASU</a
+      >
+    </div>
+  </footer>
 </div>

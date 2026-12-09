@@ -1,37 +1,134 @@
-:host { display: block; }
-.workspace { display: flex; flex-direction: column; min-height: 100dvh; }
-.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
-.bar-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; }
-.bar-inner, main, .session-error {
-  width: min(100% - 48px, 1120px); margin-inline: auto;
+:host {
+  display: block;
 }
-.menu-toggle, .avatar {
-  cursor: pointer; display: inline-grid; place-items: center; flex: none;
-  width: 44px; height: 44px; border: 0; color: var(--forest);
+.workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
-.menu-toggle { background: transparent; border-radius: 9px; }
-.menu-toggle:hover { background: #eaf0e6; }
-.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--forest); text-decoration: none;
-  font: 600 1.62rem/1 Georgia, serif; letter-spacing: -.055em; }
-.brand-mark { display: grid; place-items: center; width: 34px; height: 34px;
-  border-radius: 9px; color: #faf4d2; background: var(--forest); }
-.brand-mark mat-icon { font-size: 21px; width: 21px; height: 21px; }
-.current-page { border-left: 1px solid var(--line); padding-left: 16px; color: var(--muted); font-size: .9rem; }
-.avatar { border-radius: 50%; margin-left: auto; background: #dfe9db; color: #244c3a;
-  font-weight: 700; font-size: .9rem; box-shadow: inset 0 0 0 1px #bdcdbb; }
-.avatar:hover { background: #cedfc8; }
-.current-route { background: #e9efe5; }
-.account-name { max-width: 260px; overflow-wrap: anywhere; font-weight: 650; padding: 9px 18px 12px;
-  border-bottom: 1px solid var(--line); }
-main { flex: 1; padding-block: clamp(20px, 3vw, 40px); min-width: 0; }
-main:focus { outline: none; }
-footer { border-top: 1px solid var(--line); padding: 15px 20px; text-align: center; color: var(--muted); font-size: .82rem; }
-.session-error { color: #8e311e; }
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+}
+.bar-inner,
+main,
+.session-error {
+  width: min(100% - 48px, 1120px);
+  margin-inline: auto;
+}
+.menu-toggle,
+.avatar {
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  color: var(--forest);
+}
+.menu-toggle {
+  background: transparent;
+  border-radius: 9px;
+}
+.menu-toggle:hover {
+  background: #eaf0e6;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--forest);
+  text-decoration: none;
+  font:
+    600 1.62rem/1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: #faf4d2;
+  background: var(--forest);
+}
+.brand-mark mat-icon {
+  font-size: 21px;
+  width: 21px;
+  height: 21px;
+}
+.current-page {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.avatar {
+  border-radius: 50%;
+  margin-left: auto;
+  background: #dfe9db;
+  color: #244c3a;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: inset 0 0 0 1px #bdcdbb;
+}
+.avatar:hover {
+  background: #cedfc8;
+}
+.current-route {
+  background: #e9efe5;
+}
+.account-name {
+  max-width: 260px;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+  padding: 9px 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+main {
+  flex: 1;
+  padding-block: clamp(20px, 3vw, 40px);
+  min-width: 0;
+}
+main:focus {
+  outline: none;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 15px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.session-error {
+  color: #8e311e;
+}
 @media (max-width: 600px) {
-  .bar-inner, main, .session-error { width: calc(100% - 32px); }
-  .bar-inner { gap: 8px; min-height: 60px; }
-  .brand { font-size: 1.4rem; }
-  .current-page { display: none; }
+  .bar-inner,
+  main,
+  .session-error {
+    width: calc(100% - 32px);
+  }
+  .bar-inner {
+    gap: 8px;
+    min-height: 60px;
+  }
+  .brand {
+    font-size: 1.4rem;
+  }
+  .current-page {
+    display: none;
+  }
 }
 
-.avatar { margin-left: auto; }
+.avatar {
+  margin-left: auto;
+}
