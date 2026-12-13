@@ -37,8 +37,19 @@
         <button class="retry" type="button" (click)="session.load()">
           Try again
         </button>
-        } @default {
-        <p role="status">Checking your session…</p>
+        } @case ('loading') {
+        <p class="connecting" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          Connecting to your workspace…
+        </p>
+
+        <button
+          class="wait-hint"
+          type="button"
+          (click)="showExample(passage, exampleTitle)"
+        >
+          While you wait, try a question from the Lunar Atlas.
+        </button>
         } }
       </div>
     </section>

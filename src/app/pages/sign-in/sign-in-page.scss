@@ -124,6 +124,51 @@ h1 em {
 .entry {
   min-height: 44px;
 }
+
+.entry .connecting {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  margin: 0;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  border: 2px solid #c3ccbe;
+  border-top-color: #224e3c;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+.wait-hint {
+  visibility: hidden;
+  animation: reveal-hint 0s 3s forwards;
+  background: none;
+  border: 0;
+  padding: .25rem 0;
+  color: #315447;
+  font: inherit;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  cursor: pointer;
+}
+
+@keyframes spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes reveal-hint {
+  to { visibility: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
 .entry p {
   margin: 0 0 8px;
 }
